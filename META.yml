@@ -1,17 +1,17 @@
 ---
-abstract: 'Aspose.Cells Cloud SDK for Perl'
+abstract: "Aspose.Cells Cloud SDK for Perl"
 author:
   - Aspose.Cells
 build_requires:
-  ExtUtils::MakeMaker: '0'
+  ExtUtils::MakeMaker: "0"
 configure_requires:
-  ExtUtils::MakeMaker: '0'
+  ExtUtils::MakeMaker: "0"
 dynamic_config: 0
-generated_by: 'Module::Build version 0.4231, CPAN::Meta::Converter version 2.150010'
+generated_by: "Module::Build version 0.4231, CPAN::Meta::Converter version 2.150010"
 license: mit
 meta-spec:
   url: http://module-build.sourceforge.net/META-spec-v1.4.html
-  version: '1.4'
+  version: "1.4"
 name: AsposeCellsCloud-CellsApi
 provides:
   AsposeCellsCloud::ApiClient:
@@ -20,7 +20,7 @@ provides:
     file: lib/AsposeCellsCloud/ApiFactory.pm
   AsposeCellsCloud::CellsApi:
     file: lib/AsposeCellsCloud/CellsApi.pm
-    version: 26.10.5
+    version: 26.10.6
   AsposeCellsCloud::Configuration:
     file: lib/AsposeCellsCloud/Configuration.pm
   AsposeCellsCloud::Role:
@@ -1878,29 +1878,29 @@ provides:
   AsposeCellsCloud::Request::DeleteWorksheetValidationsRequest:
     file: lib/AsposeCellsCloud/Request/DeleteWorksheetValidationsRequest.pm
 requires:
-  Carp: '0'
-  Data::Dumper: '0'
-  Date::Parse: '0'
-  DateTime: '0'
-  Digest::HMAC_SHA1: '0'
-  Exporter: '0'
-  File::Slurp: '0'
-  HTTP::Headers: '0'
-  HTTP::Request::Common: '0'
-  HTTP::Response: '0'
-  HTTP::Status: '0'
-  JSON: '0'
-  LWP::UserAgent: '0'
-  Log::Any: '0'
-  MIME::Base64: '0'
-  Module::Runtime: '0'
-  Scalar::Util: '0'
-  Test::Exception: '0'
-  Test::More: '0.10'
-  URI::Escape: '0'
-  URI::Query: '0'
-  strict: '0'
-  utf8: '0'
-  warnings: '0'
-version: 26.10.5
-x_serialization_backend: 'CPAN::Meta::YAML version 0.018'
+  Carp: "0"
+  Data::Dumper: "0"
+  Date::Parse: "0"
+  DateTime: "0"
+  Digest::HMAC_SHA1: "0"
+  Exporter: "0"
+  File::Slurp: "0"
+  HTTP::Headers: "0"
+  HTTP::Request::Common: "0"
+  HTTP::Response: "0"
+  HTTP::Status: "0"
+  JSON: "0"
+  LWP::UserAgent: "0"
+  Log::Any: "0"
+  MIME::Base64: "0"
+  Module::Runtime: "0"
+  Scalar::Util: "0"
+  Test::Exception: "0"
+  Test::More: "0.10"
+  URI::Escape: "0"
+  URI::Query: "0"
+  strict: "0"
+  utf8: "0"
+  warnings: "0"
+version: 26.10.6
+x_serialization_backend: "CPAN::Meta::YAML version 0.018"
