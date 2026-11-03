@@ -26,6 +26,8 @@ SOFTWARE.
 
 package AsposeCellsCloud::CellsApi;
 
+our $VERSION = '26.10.6';
+
 require 5.6.0;
 use strict;
 use warnings;

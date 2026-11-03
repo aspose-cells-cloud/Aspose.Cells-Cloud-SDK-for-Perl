@@ -25,6 +25,8 @@ SOFTWARE.
 
 package AsposeCellsCloud::Configuration;
 
+our $VERSION = '26.10.6';
+
 use strict;
 use warnings;
 use utf8;

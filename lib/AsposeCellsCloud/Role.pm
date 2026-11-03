@@ -24,6 +24,9 @@ SOFTWARE.
 =cut
 
 package AsposeCellsCloud::Role;
+
+our $VERSION = '26.10.6';
+
 use utf8;
 
 use Moose::Role;

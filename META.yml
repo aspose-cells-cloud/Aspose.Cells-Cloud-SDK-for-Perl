@@ -16,17 +16,23 @@ name: AsposeCellsCloud-CellsApi
 provides:
   AsposeCellsCloud::ApiClient:
     file: lib/AsposeCellsCloud/ApiClient.pm
+    version: 26.10.6
   AsposeCellsCloud::ApiFactory:
     file: lib/AsposeCellsCloud/ApiFactory.pm
+    version: 26.10.6
   AsposeCellsCloud::CellsApi:
     file: lib/AsposeCellsCloud/CellsApi.pm
     version: 26.10.6
   AsposeCellsCloud::Configuration:
     file: lib/AsposeCellsCloud/Configuration.pm
+    version: 26.10.6
   AsposeCellsCloud::Role:
     file: lib/AsposeCellsCloud/Role.pm
+    version: 26.10.6
   AsposeCellsCloud::Role::AutoDoc:
     file: lib/AsposeCellsCloud/Role/AutoDoc.pm
+  AsposeCellsCloud::Object::AccessTokenResponse:
+    file: lib/AsposeCellsCloud/Object/AccessTokenResponse.pm
   AsposeCellsCloud::Object::DiscUsage:
     file: lib/AsposeCellsCloud/Object/DiscUsage.pm
   AsposeCellsCloud::Object::ObjectExist:
