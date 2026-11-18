@@ -1,0 +1,48 @@
+name: Release Perl Dist to CPAN
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Perl
+        uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: "5.38"
+
+      - name: Install cpanm
+        run: curl -L https://cpanmin.us | perl - App::cpanminus
+
+      - name: Install build and test dependencies
+        run: cpanm -n --installdeps .
+
+      - name: Run tests
+        run: |
+          perl Makefile.PL
+          make
+          make test
+
+      - name: Build distribution tarball
+        run: make dist
+
+      - name: Upload to PAUSE / CPAN
+        run: |
+          DIST=$(ls *.tar.gz | head -n1)
+          cpan-upload \
+            --user "$PAUSE_USERID" \
+            --password "$PAUSE_PASSWORD" \
+            "$DIST"
+        env:
+          PAUSE_USERID: ${{ secrets.PAUSE_USERID }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}

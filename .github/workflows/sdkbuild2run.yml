@@ -1,12 +1,12 @@
-name: Aspose Cells Cloud SDK 
+name: Run SDK Examples
 
 # Controls when the workflow will run
 on:
   # Triggers the workflow on push or pull request events, but only for the "master" branch
   push:
-    branches: [ "master" ]
+    branches: ["master"]
   pull_request:
-    branches: [ "master" ]
+    branches: ["master"]
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -37,23 +37,23 @@ jobs:
       - name: Check cpan version
         run: cpan -v
         shell: cmd
-      
+
       - name: Install Perl dependencies
         run: |
           cpan install URI::Query
           cpan install Log::Any
           cpan install JSON
-          cpan install LWP::UserAgent          
+          cpan install LWP::UserAgent
         shell: cmd
 
       - name: Install cpanm
         run: perl -MCPAN -e "install App::cpanminus"
         shell: cmd
-      
+
       - name: Install Perl modules
         run: cpanm --notest Log::Any
         shell: cmd
-              
+
       - name: Build SDK Package
         run: |
           perl Build.PL && ./Build
