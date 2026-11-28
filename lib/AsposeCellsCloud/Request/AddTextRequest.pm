@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -29,222 +29,252 @@ require 5.6.0;
 use strict;
 use warnings;
 use utf8;
-use JSON ;
+use JSON;
 use Data::Dumper;
 use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
 use File::Basename;
+use Carp qw(croak);
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
 __PACKAGE__->mk_classdata('attribute_map' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
-
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
-
+    return $self;
+}
 
 # Run Operation Request
-# AddTextRequest.Spreadsheet : Upload spreadsheet file.  ,
-# AddTextRequest.text : Specify the added text content.  ,
-# AddTextRequest.position : Indicates the specific location for adding text content.None, AtTheBeginning, AtTheEnd, BeforeText, AfterText.  ,
-# AddTextRequest.selectText : Indicates selecting the specific position to add text based on the content of the text.  ,
-# AddTextRequest.skipEmptyCells : Indicates skip empty cells.  ,
-# AddTextRequest.worksheet : Specify the worksheet of spreadsheet.  ,
-# AddTextRequest.range : Specify the worksheet range of spreadsheet.  ,
-# AddTextRequest.outPath : (Optional) The folder path where the workbook is stored. The default is null.  ,
-# AddTextRequest.outStorageName : Output file Storage Name.  ,
-# AddTextRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.  ,
-# AddTextRequest.password : The password for opening spreadsheet file.   
+# AddTextRequest.Spreadsheet : Upload spreadsheet file.
+# AddTextRequest.text : Specify the added text content.
+# AddTextRequest.position : Indicates the specific location for adding text content.None, AtTheBeginning, AtTheEnd, BeforeText, AfterText.
+# AddTextRequest.selectText : Indicates selecting the specific position to add text based on the content of the text.
+# AddTextRequest.skipEmptyCells : Indicates skip empty cells.
+# AddTextRequest.worksheet : Specify the worksheet of spreadsheet.
+# AddTextRequest.range : Specify the worksheet range of spreadsheet.
+# AddTextRequest.outPath : (Optional) The folder path where the workbook is stored. The default is null.
+# AddTextRequest.outStorageName : Output file Storage Name.
+# AddTextRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.
+# AddTextRequest.password : The password for opening spreadsheet file.
 
 {
     my $params = {
-       'client' =>{
+        'client' => {
             data_type => 'ApiClient',
             description => 'API Client.',
             required => '0',
-       }
+        },
     };
-    __PACKAGE__->method_documentation->{ 'add_text' } = { 
-    	summary => 'Specify appending text to multiple cells at once, allowing you to add prefixes, suffixes, labels, or any specific characters. You can choose the exact position of the text—in the beginning, at the end, or before or after certain characters in the cell.',
+    __PACKAGE__->method_documentation->{'add_text'} = {
+        summary => 'Specify appending text to multiple cells at once, allowing you to add prefixes, suffixes, labels, or any specific characters. You can choose the exact position of the text—in the beginning, at the end, or before or after certain characters in the cell.',
         params => $params,
-        returns => 'string',
+        returns => 'File',
     };
 }
 
-sub run_http_request {
+# Build the HTTP request description without performing any I/O.
+# Returns { method, path, query_params, header_params, form_params, body }.
+sub create_http_request {
     my ($self, %args) = @_;
 
     my $client = $args{'client'};
 
+    # verify the required parameter 'spreadsheet' is set
+    unless (defined $self->spreadsheet) {
+        croak("Missing the required parameter 'spreadsheet' when calling add_text");
+    }
+    # verify the required parameter 'text' is set
+    unless (defined $self->text) {
+        croak("Missing the required parameter 'text' when calling add_text");
+    }
+    # verify the required parameter 'position' is set
+    unless (defined $self->position) {
+        croak("Missing the required parameter 'position' when calling add_text");
+    }
+
     # parse inputs
     my $_resource_path = 'v4.0/cells/content/add/text';
-
     my $_method = 'PUT';
     my $query_params = {};
     my $header_params = {};
     my $form_params = {};
-
+    my $_body_data;
 
     my $_header_accept = $client->select_header_accept('application/json');
     if ($_header_accept) {
         $header_params->{'Accept'} = $_header_accept;
     }
     $header_params->{'Content-Type'} = $client->select_header_content_type('multipart/form-data');
- 
-    if(defined $self->text){
-        $query_params->{'text'} = $client->to_query_value($self->text);      
+
+    if (defined $self->text) {
+        $query_params->{'text'} = $client->to_query_value($self->text);
+    }
+    if (defined $self->position) {
+        $query_params->{'position'} = $client->to_query_value($self->position);
+    }
+    if (defined $self->select_text) {
+        $query_params->{'selectText'} = $client->to_query_value($self->select_text);
+    }
+    if (defined $self->skip_empty_cells) {
+        $query_params->{'skipEmptyCells'} = $client->to_query_value($self->skip_empty_cells);
+    }
+    if (defined $self->worksheet) {
+        $query_params->{'worksheet'} = $client->to_query_value($self->worksheet);
+    }
+    if (defined $self->range) {
+        $query_params->{'range'} = $client->to_query_value($self->range);
+    }
+    if (defined $self->out_path) {
+        $query_params->{'outPath'} = $client->to_query_value($self->out_path);
+    }
+    if (defined $self->out_storage_name) {
+        $query_params->{'outStorageName'} = $client->to_query_value($self->out_storage_name);
+    }
+    if (defined $self->region) {
+        $query_params->{'region'} = $client->to_query_value($self->region);
+    }
+    if (defined $self->password) {
+        $query_params->{'password'} = $client->to_query_value($self->password);
     }
 
-    if(defined $self->position){
-        $query_params->{'position'} = $client->to_query_value($self->position);      
+    if (defined $self->spreadsheet) {
+        $form_params->{basename($self->spreadsheet)} = [$self->spreadsheet, basename($self->spreadsheet), 'application/octet-stream'];
     }
 
-    if(defined $self->select_text){
-        $query_params->{'selectText'} = $client->to_query_value($self->select_text);      
-    }
+    return {
+        method => $_method,
+        path => $_resource_path,
+        query_params => $query_params,
+        header_params => $header_params,
+        form_params => $form_params,
+        body => $_body_data,
+    };
+}
 
-    if(defined $self->skip_empty_cells){
-        $query_params->{'skipEmptyCells'} = $client->to_query_value($self->skip_empty_cells);      
-    }
+# Run the operation through the given API client and return the response.
+sub run_http_request {
+    my ($self, %args) = @_;
 
-    if(defined $self->worksheet){
-        $query_params->{'worksheet'} = $client->to_query_value($self->worksheet);      
-    }
-
-    if(defined $self->range){
-        $query_params->{'range'} = $client->to_query_value($self->range);      
-    }
-
-    if(defined $self->out_path){
-        $query_params->{'outPath'} = $client->to_query_value($self->out_path);      
-    }
-
-    if(defined $self->out_storage_name){
-        $query_params->{'outStorageName'} = $client->to_query_value($self->out_storage_name);      
-    }
-
-    if(defined $self->region){
-        $query_params->{'region'} = $client->to_query_value($self->region);      
-    }
-
-    if(defined $self->password){
-        $query_params->{'password'} = $client->to_query_value($self->password);      
-    } 
-    my $_body_data;
-
-
-    if (defined $self->spreadsheet) {   
-        $form_params->{basename($self->spreadsheet)} = [$self->spreadsheet ,basename($self->spreadsheet),'application/octet-stream'];
-    }
- 
+    my $client = $args{'client'};
+    my $http_request = $self->create_http_request('client' => $client);
 
     # authentication setting, if any
     my $auth_settings = [qw()];
 
     # make the API Call
-    my $response = $client->call_api($_resource_path, $_method, $query_params, $form_params, $header_params, $_body_data, $auth_settings);
+    my $response = $client->call_api(
+        $http_request->{path},
+        $http_request->{method},
+        $http_request->{query_params},
+        $http_request->{form_params},
+        $http_request->{header_params},
+        $http_request->{body},
+        $auth_settings,
+    );
     return $response;
 }
 
-
-__PACKAGE__->method_documentation({
-     'spreadsheet' => {
-     	datatype => 'string',
-     	base_name => 'Spreadsheet',
-     	description => 'Upload spreadsheet file.',
-     	format => '',
-     	read_only => '',
-     		},
-     'text' => {
-     	datatype => 'string',
-     	base_name => 'text',
-     	description => 'Specify the added text content.',
-     	format => '',
-     	read_only => '',
-     		},
-     'position' => {
-     	datatype => 'string',
-     	base_name => 'position',
-     	description => 'Indicates the specific location for adding text content.None, AtTheBeginning, AtTheEnd, BeforeText, AfterText.',
-     	format => '',
-     	read_only => '',
-     		},
-     'select_text' => {
-     	datatype => 'string',
-     	base_name => 'selectText',
-     	description => 'Indicates selecting the specific position to add text based on the content of the text.',
-     	format => '',
-     	read_only => '',
-     		},
-     'skip_empty_cells' => {
-     	datatype => 'string',
-     	base_name => 'skipEmptyCells',
-     	description => 'Indicates skip empty cells.',
-     	format => '',
-     	read_only => '',
-     		},
-     'worksheet' => {
-     	datatype => 'string',
-     	base_name => 'worksheet',
-     	description => 'Specify the worksheet of spreadsheet.',
-     	format => '',
-     	read_only => '',
-     		},
-     'range' => {
-     	datatype => 'string',
-     	base_name => 'range',
-     	description => 'Specify the worksheet range of spreadsheet.',
-     	format => '',
-     	read_only => '',
-     		},
-     'out_path' => {
-     	datatype => 'string',
-     	base_name => 'outPath',
-     	description => '(Optional) The folder path where the workbook is stored. The default is null.',
-     	format => '',
-     	read_only => '',
-     		},
-     'out_storage_name' => {
-     	datatype => 'string',
-     	base_name => 'outStorageName',
-     	description => 'Output file Storage Name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'region' => {
-     	datatype => 'string',
-     	base_name => 'region',
-     	description => 'Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.',
-     	format => '',
-     	read_only => '',
-     		},
-     'password' => {
-     	datatype => 'string',
-     	base_name => 'password',
-     	description => 'The password for opening spreadsheet file.',
-     	format => '',
-     	read_only => '',
-     		},    
+__PACKAGE__->class_documentation({
+    description => 'Specify appending text to multiple cells at once, allowing you to add prefixes, suffixes, labels, or any specific characters. You can choose the exact position of the text—in the beginning, at the end, or before or after certain characters in the cell.',
+    class => 'AddTextRequest',
+    required => ['spreadsheet', 'text', 'position'],
 });
 
+__PACKAGE__->method_documentation({
+    'spreadsheet' => {
+        datatype => 'File',
+        base_name => 'Spreadsheet',
+        description => 'Upload spreadsheet file.',
+        format => '',
+        read_only => '',
+    },
+    'text' => {
+        datatype => 'string',
+        base_name => 'text',
+        description => 'Specify the added text content.',
+        format => '',
+        read_only => '',
+    },
+    'position' => {
+        datatype => 'string',
+        base_name => 'position',
+        description => 'Indicates the specific location for adding text content.None, AtTheBeginning, AtTheEnd, BeforeText, AfterText.',
+        format => '',
+        read_only => '',
+    },
+    'select_text' => {
+        datatype => 'string',
+        base_name => 'selectText',
+        description => 'Indicates selecting the specific position to add text based on the content of the text.',
+        format => '',
+        read_only => '',
+    },
+    'skip_empty_cells' => {
+        datatype => 'boolean',
+        base_name => 'skipEmptyCells',
+        description => 'Indicates skip empty cells.',
+        format => '',
+        read_only => '',
+    },
+    'worksheet' => {
+        datatype => 'string',
+        base_name => 'worksheet',
+        description => 'Specify the worksheet of spreadsheet.',
+        format => '',
+        read_only => '',
+    },
+    'range' => {
+        datatype => 'string',
+        base_name => 'range',
+        description => 'Specify the worksheet range of spreadsheet.',
+        format => '',
+        read_only => '',
+    },
+    'out_path' => {
+        datatype => 'string',
+        base_name => 'outPath',
+        description => '(Optional) The folder path where the workbook is stored. The default is null.',
+        format => '',
+        read_only => '',
+    },
+    'out_storage_name' => {
+        datatype => 'string',
+        base_name => 'outStorageName',
+        description => 'Output file Storage Name.',
+        format => '',
+        read_only => '',
+    },
+    'region' => {
+        datatype => 'string',
+        base_name => 'region',
+        description => 'Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.',
+        format => '',
+        read_only => '',
+    },
+    'password' => {
+        datatype => 'string',
+        base_name => 'password',
+        description => 'The password for opening spreadsheet file.',
+        format => '',
+        read_only => '',
+    },
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'spreadsheet' => 'Spreadsheet',
     'text' => 'text',
     'position' => 'position',
@@ -255,10 +285,9 @@ __PACKAGE__->attribute_map( {
     'out_path' => 'outPath',
     'out_storage_name' => 'outStorageName',
     'region' => 'region',
-    'password' => 'password' 
-} );
+    'password' => 'password',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

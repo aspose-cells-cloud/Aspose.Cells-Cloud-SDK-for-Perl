@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -29,246 +29,294 @@ require 5.6.0;
 use strict;
 use warnings;
 use utf8;
-use JSON ;
+use JSON;
 use Data::Dumper;
 use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
 use File::Basename;
+use Carp qw(croak);
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
 __PACKAGE__->mk_classdata('attribute_map' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
-
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
-
+    return $self;
+}
 
 # Run Operation Request
-# SplitTableRequest.Spreadsheet : Upload spreadsheet file.  ,
-# SplitTableRequest.worksheet : Worksheet containing the table.  ,
-# SplitTableRequest.tableName : Data table that needs to be split.  ,
-# SplitTableRequest.splitColumnName : Column name to split by.  ,
-# SplitTableRequest.saveSplitColumn : Whether to keep the data in the split column.  ,
-# SplitTableRequest.splitRowNumber :   ,
-# SplitTableRequest.toNewWorkbook : Export destination control: true - Creates new workbook files containing the split data; false - Adds a new worksheet to the current workbook.  ,
-# SplitTableRequest.toMultipleFiles : true - Exports table data as **multiple separate files** (returned as ZIP archive);false - Stores all data in a **single file** with multiple sheets. Default: false.  ,
-# SplitTableRequest.outPath : (Optional) The folder path where the workbook is stored. The default is null.  ,
-# SplitTableRequest.outStorageName : Output file Storage Name.  ,
-# SplitTableRequest.fontsLocation : Use Custom fonts.  ,
-# SplitTableRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.  ,
-# SplitTableRequest.password : The password for opening spreadsheet file.   
+# SplitTableRequest.Spreadsheet : Upload spreadsheet file.
+# SplitTableRequest.worksheet : Worksheet containing the table.
+# SplitTableRequest.tableName : Data table that needs to be split.
+# SplitTableRequest.splitColumnName : Column name to split by.
+# SplitTableRequest.saveSplitColumn : Whether to keep the data in the split column.
+# SplitTableRequest.splitRowNumber : 
+# SplitTableRequest.toNewWorkbook : Export destination control: true - Creates new workbook files containing the split data; false - Adds a new worksheet to the current workbook.
+# SplitTableRequest.toMultipleFiles : true - Exports table data as **multiple separate files** (returned as ZIP archive);false - Stores all data in a **single file** with multiple sheets. Default: false.
+# SplitTableRequest.outPath : (Optional) The folder path where the workbook is stored. The default is null.
+# SplitTableRequest.outStorageName : Output file Storage Name.
+# SplitTableRequest.fontsLocation : Use Custom fonts.
+# SplitTableRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.
+# SplitTableRequest.password : The password for opening spreadsheet file.
 
 {
     my $params = {
-       'client' =>{
+        'client' => {
             data_type => 'ApiClient',
             description => 'API Client.',
             required => '0',
-       }
+        },
     };
-    __PACKAGE__->method_documentation->{ 'split_table' } = { 
-    	summary => 'Split an Excel worksheet tale into multiple sheets by column value.',
+    __PACKAGE__->method_documentation->{'split_table'} = {
+        summary => 'Split an Excel worksheet tale into multiple sheets by column value.',
         params => $params,
-        returns => 'string',
+        returns => 'File',
     };
 }
 
-sub run_http_request {
+# Build the HTTP request description without performing any I/O.
+# Returns { method, path, query_params, header_params, form_params, body }.
+sub create_http_request {
     my ($self, %args) = @_;
 
     my $client = $args{'client'};
 
+    # verify the required parameter 'spreadsheet' is set
+    unless (defined $self->spreadsheet) {
+        croak("Missing the required parameter 'spreadsheet' when calling split_table");
+    }
+    # verify the required parameter 'worksheet' is set
+    unless (defined $self->worksheet) {
+        croak("Missing the required parameter 'worksheet' when calling split_table");
+    }
+    # verify the required parameter 'table_name' is set
+    unless (defined $self->table_name) {
+        croak("Missing the required parameter 'table_name' when calling split_table");
+    }
+    # verify the required parameter 'split_column_name' is set
+    unless (defined $self->split_column_name) {
+        croak("Missing the required parameter 'split_column_name' when calling split_table");
+    }
+    # verify the required parameter 'save_split_column' is set
+    unless (defined $self->save_split_column) {
+        croak("Missing the required parameter 'save_split_column' when calling split_table");
+    }
+    # verify the required parameter 'split_row_number' is set
+    unless (defined $self->split_row_number) {
+        croak("Missing the required parameter 'split_row_number' when calling split_table");
+    }
+    # verify the required parameter 'to_new_workbook' is set
+    unless (defined $self->to_new_workbook) {
+        croak("Missing the required parameter 'to_new_workbook' when calling split_table");
+    }
+    # verify the required parameter 'to_multiple_files' is set
+    unless (defined $self->to_multiple_files) {
+        croak("Missing the required parameter 'to_multiple_files' when calling split_table");
+    }
+
     # parse inputs
     my $_resource_path = 'v4.0/cells/split/table';
-
     my $_method = 'PUT';
     my $query_params = {};
     my $header_params = {};
     my $form_params = {};
-
+    my $_body_data;
 
     my $_header_accept = $client->select_header_accept('application/json');
     if ($_header_accept) {
         $header_params->{'Accept'} = $_header_accept;
     }
     $header_params->{'Content-Type'} = $client->select_header_content_type('multipart/form-data');
- 
-    if(defined $self->worksheet){
-        $query_params->{'worksheet'} = $client->to_query_value($self->worksheet);      
+
+    if (defined $self->worksheet) {
+        $query_params->{'worksheet'} = $client->to_query_value($self->worksheet);
+    }
+    if (defined $self->table_name) {
+        $query_params->{'tableName'} = $client->to_query_value($self->table_name);
+    }
+    if (defined $self->split_column_name) {
+        $query_params->{'splitColumnName'} = $client->to_query_value($self->split_column_name);
+    }
+    if (defined $self->save_split_column) {
+        $query_params->{'saveSplitColumn'} = $client->to_query_value($self->save_split_column);
+    }
+    if (defined $self->split_row_number) {
+        $query_params->{'splitRowNumber'} = $client->to_query_value($self->split_row_number);
+    }
+    if (defined $self->to_new_workbook) {
+        $query_params->{'toNewWorkbook'} = $client->to_query_value($self->to_new_workbook);
+    }
+    if (defined $self->to_multiple_files) {
+        $query_params->{'toMultipleFiles'} = $client->to_query_value($self->to_multiple_files);
+    }
+    if (defined $self->out_path) {
+        $query_params->{'outPath'} = $client->to_query_value($self->out_path);
+    }
+    if (defined $self->out_storage_name) {
+        $query_params->{'outStorageName'} = $client->to_query_value($self->out_storage_name);
+    }
+    if (defined $self->fonts_location) {
+        $query_params->{'fontsLocation'} = $client->to_query_value($self->fonts_location);
+    }
+    if (defined $self->region) {
+        $query_params->{'region'} = $client->to_query_value($self->region);
+    }
+    if (defined $self->password) {
+        $query_params->{'password'} = $client->to_query_value($self->password);
     }
 
-    if(defined $self->table_name){
-        $query_params->{'tableName'} = $client->to_query_value($self->table_name);      
+    if (defined $self->spreadsheet) {
+        $form_params->{basename($self->spreadsheet)} = [$self->spreadsheet, basename($self->spreadsheet), 'application/octet-stream'];
     }
 
-    if(defined $self->split_column_name){
-        $query_params->{'splitColumnName'} = $client->to_query_value($self->split_column_name);      
-    }
+    return {
+        method => $_method,
+        path => $_resource_path,
+        query_params => $query_params,
+        header_params => $header_params,
+        form_params => $form_params,
+        body => $_body_data,
+    };
+}
 
-    if(defined $self->save_split_column){
-        $query_params->{'saveSplitColumn'} = $client->to_query_value($self->save_split_column);      
-    }
+# Run the operation through the given API client and return the response.
+sub run_http_request {
+    my ($self, %args) = @_;
 
-    if(defined $self->split_row_number){
-        $query_params->{'splitRowNumber'} = $client->to_query_value($self->split_row_number);      
-    }
-
-    if(defined $self->to_new_workbook){
-        $query_params->{'toNewWorkbook'} = $client->to_query_value($self->to_new_workbook);      
-    }
-
-    if(defined $self->to_multiple_files){
-        $query_params->{'toMultipleFiles'} = $client->to_query_value($self->to_multiple_files);      
-    }
-
-    if(defined $self->out_path){
-        $query_params->{'outPath'} = $client->to_query_value($self->out_path);      
-    }
-
-    if(defined $self->out_storage_name){
-        $query_params->{'outStorageName'} = $client->to_query_value($self->out_storage_name);      
-    }
-
-    if(defined $self->fonts_location){
-        $query_params->{'fontsLocation'} = $client->to_query_value($self->fonts_location);      
-    }
-
-    if(defined $self->region){
-        $query_params->{'region'} = $client->to_query_value($self->region);      
-    }
-
-    if(defined $self->password){
-        $query_params->{'password'} = $client->to_query_value($self->password);      
-    } 
-    my $_body_data;
-
-
-    if (defined $self->spreadsheet) {   
-        $form_params->{basename($self->spreadsheet)} = [$self->spreadsheet ,basename($self->spreadsheet),'application/octet-stream'];
-    }
- 
+    my $client = $args{'client'};
+    my $http_request = $self->create_http_request('client' => $client);
 
     # authentication setting, if any
     my $auth_settings = [qw()];
 
     # make the API Call
-    my $response = $client->call_api($_resource_path, $_method, $query_params, $form_params, $header_params, $_body_data, $auth_settings);
+    my $response = $client->call_api(
+        $http_request->{path},
+        $http_request->{method},
+        $http_request->{query_params},
+        $http_request->{form_params},
+        $http_request->{header_params},
+        $http_request->{body},
+        $auth_settings,
+    );
     return $response;
 }
 
-
-__PACKAGE__->method_documentation({
-     'spreadsheet' => {
-     	datatype => 'string',
-     	base_name => 'Spreadsheet',
-     	description => 'Upload spreadsheet file.',
-     	format => '',
-     	read_only => '',
-     		},
-     'worksheet' => {
-     	datatype => 'string',
-     	base_name => 'worksheet',
-     	description => 'Worksheet containing the table.',
-     	format => '',
-     	read_only => '',
-     		},
-     'table_name' => {
-     	datatype => 'string',
-     	base_name => 'tableName',
-     	description => 'Data table that needs to be split.',
-     	format => '',
-     	read_only => '',
-     		},
-     'split_column_name' => {
-     	datatype => 'string',
-     	base_name => 'splitColumnName',
-     	description => 'Column name to split by.',
-     	format => '',
-     	read_only => '',
-     		},
-     'save_split_column' => {
-     	datatype => 'string',
-     	base_name => 'saveSplitColumn',
-     	description => 'Whether to keep the data in the split column.',
-     	format => '',
-     	read_only => '',
-     		},
-     'split_row_number' => {
-     	datatype => 'int',
-     	base_name => 'splitRowNumber',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'to_new_workbook' => {
-     	datatype => 'string',
-     	base_name => 'toNewWorkbook',
-     	description => 'Export destination control: true - Creates new workbook files containing the split data; false - Adds a new worksheet to the current workbook.',
-     	format => '',
-     	read_only => '',
-     		},
-     'to_multiple_files' => {
-     	datatype => 'string',
-     	base_name => 'toMultipleFiles',
-     	description => 'true - Exports table data as **multiple separate files** (returned as ZIP archive);false - Stores all data in a **single file** with multiple sheets. Default: false.',
-     	format => '',
-     	read_only => '',
-     		},
-     'out_path' => {
-     	datatype => 'string',
-     	base_name => 'outPath',
-     	description => '(Optional) The folder path where the workbook is stored. The default is null.',
-     	format => '',
-     	read_only => '',
-     		},
-     'out_storage_name' => {
-     	datatype => 'string',
-     	base_name => 'outStorageName',
-     	description => 'Output file Storage Name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'fonts_location' => {
-     	datatype => 'string',
-     	base_name => 'fontsLocation',
-     	description => 'Use Custom fonts.',
-     	format => '',
-     	read_only => '',
-     		},
-     'region' => {
-     	datatype => 'string',
-     	base_name => 'region',
-     	description => 'Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.',
-     	format => '',
-     	read_only => '',
-     		},
-     'password' => {
-     	datatype => 'string',
-     	base_name => 'password',
-     	description => 'The password for opening spreadsheet file.',
-     	format => '',
-     	read_only => '',
-     		},    
+__PACKAGE__->class_documentation({
+    description => 'Split an Excel worksheet tale into multiple sheets by column value.',
+    class => 'SplitTableRequest',
+    required => ['spreadsheet', 'worksheet', 'table_name', 'split_column_name', 'save_split_column', 'split_row_number', 'to_new_workbook', 'to_multiple_files'],
 });
 
+__PACKAGE__->method_documentation({
+    'spreadsheet' => {
+        datatype => 'File',
+        base_name => 'Spreadsheet',
+        description => 'Upload spreadsheet file.',
+        format => '',
+        read_only => '',
+    },
+    'worksheet' => {
+        datatype => 'string',
+        base_name => 'worksheet',
+        description => 'Worksheet containing the table.',
+        format => '',
+        read_only => '',
+    },
+    'table_name' => {
+        datatype => 'string',
+        base_name => 'tableName',
+        description => 'Data table that needs to be split.',
+        format => '',
+        read_only => '',
+    },
+    'split_column_name' => {
+        datatype => 'string',
+        base_name => 'splitColumnName',
+        description => 'Column name to split by.',
+        format => '',
+        read_only => '',
+    },
+    'save_split_column' => {
+        datatype => 'boolean',
+        base_name => 'saveSplitColumn',
+        description => 'Whether to keep the data in the split column.',
+        format => '',
+        read_only => '',
+    },
+    'split_row_number' => {
+        datatype => 'int',
+        base_name => 'splitRowNumber',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'to_new_workbook' => {
+        datatype => 'boolean',
+        base_name => 'toNewWorkbook',
+        description => 'Export destination control: true - Creates new workbook files containing the split data; false - Adds a new worksheet to the current workbook.',
+        format => '',
+        read_only => '',
+    },
+    'to_multiple_files' => {
+        datatype => 'boolean',
+        base_name => 'toMultipleFiles',
+        description => 'true - Exports table data as **multiple separate files** (returned as ZIP archive);false - Stores all data in a **single file** with multiple sheets. Default: false.',
+        format => '',
+        read_only => '',
+    },
+    'out_path' => {
+        datatype => 'string',
+        base_name => 'outPath',
+        description => '(Optional) The folder path where the workbook is stored. The default is null.',
+        format => '',
+        read_only => '',
+    },
+    'out_storage_name' => {
+        datatype => 'string',
+        base_name => 'outStorageName',
+        description => 'Output file Storage Name.',
+        format => '',
+        read_only => '',
+    },
+    'fonts_location' => {
+        datatype => 'string',
+        base_name => 'fontsLocation',
+        description => 'Use Custom fonts.',
+        format => '',
+        read_only => '',
+    },
+    'region' => {
+        datatype => 'string',
+        base_name => 'region',
+        description => 'Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.',
+        format => '',
+        read_only => '',
+    },
+    'password' => {
+        datatype => 'string',
+        base_name => 'password',
+        description => 'The password for opening spreadsheet file.',
+        format => '',
+        read_only => '',
+    },
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'spreadsheet' => 'Spreadsheet',
     'worksheet' => 'worksheet',
     'table_name' => 'tableName',
@@ -281,10 +329,9 @@ __PACKAGE__->attribute_map( {
     'out_storage_name' => 'outStorageName',
     'fonts_location' => 'fontsLocation',
     'region' => 'region',
-    'password' => 'password' 
-} );
+    'password' => 'password',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

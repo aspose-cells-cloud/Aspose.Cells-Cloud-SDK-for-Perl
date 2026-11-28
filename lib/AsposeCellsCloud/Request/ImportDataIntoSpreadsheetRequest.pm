@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -29,235 +29,267 @@ require 5.6.0;
 use strict;
 use warnings;
 use utf8;
-use JSON ;
+use JSON;
 use Data::Dumper;
 use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
 use File::Basename;
+use Carp qw(croak);
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
 __PACKAGE__->mk_classdata('attribute_map' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
-
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
-
+    return $self;
+}
 
 # Run Operation Request
-# ImportDataIntoSpreadsheetRequest.datafile : Upload data file.  ,
-# ImportDataIntoSpreadsheetRequest.Spreadsheet : Upload spreadsheet file.  ,
-# ImportDataIntoSpreadsheetRequest.worksheet : Specify the worksheet for importing data  ,
-# ImportDataIntoSpreadsheetRequest.startcell : Specify the starting position for importing data  ,
-# ImportDataIntoSpreadsheetRequest.insert : The specified import data is for insertion and overwrite.  ,
-# ImportDataIntoSpreadsheetRequest.convertNumericData : Specify whether to convert numerical data  ,
-# ImportDataIntoSpreadsheetRequest.splitter : Specify the delimiter for the CSV format.  ,
-# ImportDataIntoSpreadsheetRequest.outPath : (Optional) The folder path where the workbook is stored. The default is null.  ,
-# ImportDataIntoSpreadsheetRequest.outStorageName : Output file Storage Name.  ,
-# ImportDataIntoSpreadsheetRequest.fontsLocation : Use Custom fonts.  ,
-# ImportDataIntoSpreadsheetRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.  ,
-# ImportDataIntoSpreadsheetRequest.password : The password for opening spreadsheet file.   
+# ImportDataIntoSpreadsheetRequest.datafile : Upload data file.
+# ImportDataIntoSpreadsheetRequest.Spreadsheet : Upload spreadsheet file.
+# ImportDataIntoSpreadsheetRequest.worksheet : Specify the worksheet for importing data
+# ImportDataIntoSpreadsheetRequest.startcell : Specify the starting position for importing data
+# ImportDataIntoSpreadsheetRequest.insert : The specified import data is for insertion and overwrite.
+# ImportDataIntoSpreadsheetRequest.convertNumericData : Specify whether to convert numerical data
+# ImportDataIntoSpreadsheetRequest.splitter : Specify the delimiter for the CSV format.
+# ImportDataIntoSpreadsheetRequest.outPath : (Optional) The folder path where the workbook is stored. The default is null.
+# ImportDataIntoSpreadsheetRequest.outStorageName : Output file Storage Name.
+# ImportDataIntoSpreadsheetRequest.fontsLocation : Use Custom fonts.
+# ImportDataIntoSpreadsheetRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.
+# ImportDataIntoSpreadsheetRequest.password : The password for opening spreadsheet file.
 
 {
     my $params = {
-       'client' =>{
+        'client' => {
             data_type => 'ApiClient',
             description => 'API Client.',
             required => '0',
-       }
+        },
     };
-    __PACKAGE__->method_documentation->{ 'import_data_into_spreadsheet' } = { 
-    	summary => 'Import data into a spreadsheet from a supported data file format.',
+    __PACKAGE__->method_documentation->{'import_data_into_spreadsheet'} = {
+        summary => 'Import data into a spreadsheet from a supported data file format.',
         params => $params,
-        returns => 'string',
+        returns => 'File',
     };
 }
 
-sub run_http_request {
+# Build the HTTP request description without performing any I/O.
+# Returns { method, path, query_params, header_params, form_params, body }.
+sub create_http_request {
     my ($self, %args) = @_;
 
     my $client = $args{'client'};
 
+    # verify the required parameter 'datafile' is set
+    unless (defined $self->datafile) {
+        croak("Missing the required parameter 'datafile' when calling import_data_into_spreadsheet");
+    }
+    # verify the required parameter 'spreadsheet' is set
+    unless (defined $self->spreadsheet) {
+        croak("Missing the required parameter 'spreadsheet' when calling import_data_into_spreadsheet");
+    }
+    # verify the required parameter 'worksheet' is set
+    unless (defined $self->worksheet) {
+        croak("Missing the required parameter 'worksheet' when calling import_data_into_spreadsheet");
+    }
+    # verify the required parameter 'startcell' is set
+    unless (defined $self->startcell) {
+        croak("Missing the required parameter 'startcell' when calling import_data_into_spreadsheet");
+    }
+
     # parse inputs
     my $_resource_path = 'v4.0/cells/import/data';
-
     my $_method = 'PUT';
     my $query_params = {};
     my $header_params = {};
     my $form_params = {};
-
+    my $_body_data;
 
     my $_header_accept = $client->select_header_accept('application/json');
     if ($_header_accept) {
         $header_params->{'Accept'} = $_header_accept;
     }
     $header_params->{'Content-Type'} = $client->select_header_content_type('multipart/form-data');
- 
-    if(defined $self->worksheet){
-        $query_params->{'worksheet'} = $client->to_query_value($self->worksheet);      
+
+    if (defined $self->worksheet) {
+        $query_params->{'worksheet'} = $client->to_query_value($self->worksheet);
+    }
+    if (defined $self->startcell) {
+        $query_params->{'startcell'} = $client->to_query_value($self->startcell);
+    }
+    if (defined $self->insert) {
+        $query_params->{'insert'} = $client->to_query_value($self->insert);
+    }
+    if (defined $self->convert_numeric_data) {
+        $query_params->{'convertNumericData'} = $client->to_query_value($self->convert_numeric_data);
+    }
+    if (defined $self->splitter) {
+        $query_params->{'splitter'} = $client->to_query_value($self->splitter);
+    }
+    if (defined $self->out_path) {
+        $query_params->{'outPath'} = $client->to_query_value($self->out_path);
+    }
+    if (defined $self->out_storage_name) {
+        $query_params->{'outStorageName'} = $client->to_query_value($self->out_storage_name);
+    }
+    if (defined $self->fonts_location) {
+        $query_params->{'fontsLocation'} = $client->to_query_value($self->fonts_location);
+    }
+    if (defined $self->region) {
+        $query_params->{'region'} = $client->to_query_value($self->region);
+    }
+    if (defined $self->password) {
+        $query_params->{'password'} = $client->to_query_value($self->password);
     }
 
-    if(defined $self->startcell){
-        $query_params->{'startcell'} = $client->to_query_value($self->startcell);      
+    if (defined $self->datafile) {
+        $form_params->{basename($self->datafile)} = [$self->datafile, basename($self->datafile), 'application/octet-stream'];
+    }
+    if (defined $self->spreadsheet) {
+        $form_params->{basename($self->spreadsheet)} = [$self->spreadsheet, basename($self->spreadsheet), 'application/octet-stream'];
     }
 
-    if(defined $self->insert){
-        $query_params->{'insert'} = $client->to_query_value($self->insert);      
-    }
+    return {
+        method => $_method,
+        path => $_resource_path,
+        query_params => $query_params,
+        header_params => $header_params,
+        form_params => $form_params,
+        body => $_body_data,
+    };
+}
 
-    if(defined $self->convert_numeric_data){
-        $query_params->{'convertNumericData'} = $client->to_query_value($self->convert_numeric_data);      
-    }
+# Run the operation through the given API client and return the response.
+sub run_http_request {
+    my ($self, %args) = @_;
 
-    if(defined $self->splitter){
-        $query_params->{'splitter'} = $client->to_query_value($self->splitter);      
-    }
-
-    if(defined $self->out_path){
-        $query_params->{'outPath'} = $client->to_query_value($self->out_path);      
-    }
-
-    if(defined $self->out_storage_name){
-        $query_params->{'outStorageName'} = $client->to_query_value($self->out_storage_name);      
-    }
-
-    if(defined $self->fonts_location){
-        $query_params->{'fontsLocation'} = $client->to_query_value($self->fonts_location);      
-    }
-
-    if(defined $self->region){
-        $query_params->{'region'} = $client->to_query_value($self->region);      
-    }
-
-    if(defined $self->password){
-        $query_params->{'password'} = $client->to_query_value($self->password);      
-    } 
-    my $_body_data;
-
-
-    if (defined $self->datafile) {   
-        $form_params->{basename($self->datafile)} = [$self->datafile ,basename($self->datafile),'application/octet-stream'];
-    }
-
-
-    if (defined $self->spreadsheet) {   
-        $form_params->{basename($self->spreadsheet)} = [$self->spreadsheet ,basename($self->spreadsheet),'application/octet-stream'];
-    }
- 
+    my $client = $args{'client'};
+    my $http_request = $self->create_http_request('client' => $client);
 
     # authentication setting, if any
     my $auth_settings = [qw()];
 
     # make the API Call
-    my $response = $client->call_api($_resource_path, $_method, $query_params, $form_params, $header_params, $_body_data, $auth_settings);
+    my $response = $client->call_api(
+        $http_request->{path},
+        $http_request->{method},
+        $http_request->{query_params},
+        $http_request->{form_params},
+        $http_request->{header_params},
+        $http_request->{body},
+        $auth_settings,
+    );
     return $response;
 }
 
-
-__PACKAGE__->method_documentation({
-     'datafile' => {
-     	datatype => 'string',
-     	base_name => 'datafile',
-     	description => 'Upload data file.',
-     	format => '',
-     	read_only => '',
-     		},
-     'spreadsheet' => {
-     	datatype => 'string',
-     	base_name => 'Spreadsheet',
-     	description => 'Upload spreadsheet file.',
-     	format => '',
-     	read_only => '',
-     		},
-     'worksheet' => {
-     	datatype => 'string',
-     	base_name => 'worksheet',
-     	description => 'Specify the worksheet for importing data',
-     	format => '',
-     	read_only => '',
-     		},
-     'startcell' => {
-     	datatype => 'string',
-     	base_name => 'startcell',
-     	description => 'Specify the starting position for importing data',
-     	format => '',
-     	read_only => '',
-     		},
-     'insert' => {
-     	datatype => 'string',
-     	base_name => 'insert',
-     	description => 'The specified import data is for insertion and overwrite.',
-     	format => '',
-     	read_only => '',
-     		},
-     'convert_numeric_data' => {
-     	datatype => 'string',
-     	base_name => 'convertNumericData',
-     	description => 'Specify whether to convert numerical data',
-     	format => '',
-     	read_only => '',
-     		},
-     'splitter' => {
-     	datatype => 'string',
-     	base_name => 'splitter',
-     	description => 'Specify the delimiter for the CSV format.',
-     	format => '',
-     	read_only => '',
-     		},
-     'out_path' => {
-     	datatype => 'string',
-     	base_name => 'outPath',
-     	description => '(Optional) The folder path where the workbook is stored. The default is null.',
-     	format => '',
-     	read_only => '',
-     		},
-     'out_storage_name' => {
-     	datatype => 'string',
-     	base_name => 'outStorageName',
-     	description => 'Output file Storage Name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'fonts_location' => {
-     	datatype => 'string',
-     	base_name => 'fontsLocation',
-     	description => 'Use Custom fonts.',
-     	format => '',
-     	read_only => '',
-     		},
-     'region' => {
-     	datatype => 'string',
-     	base_name => 'region',
-     	description => 'Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.',
-     	format => '',
-     	read_only => '',
-     		},
-     'password' => {
-     	datatype => 'string',
-     	base_name => 'password',
-     	description => 'The password for opening spreadsheet file.',
-     	format => '',
-     	read_only => '',
-     		},    
+__PACKAGE__->class_documentation({
+    description => 'Import data into a spreadsheet from a supported data file format.',
+    class => 'ImportDataIntoSpreadsheetRequest',
+    required => ['datafile', 'spreadsheet', 'worksheet', 'startcell'],
 });
 
+__PACKAGE__->method_documentation({
+    'datafile' => {
+        datatype => 'File',
+        base_name => 'datafile',
+        description => 'Upload data file.',
+        format => '',
+        read_only => '',
+    },
+    'spreadsheet' => {
+        datatype => 'File',
+        base_name => 'Spreadsheet',
+        description => 'Upload spreadsheet file.',
+        format => '',
+        read_only => '',
+    },
+    'worksheet' => {
+        datatype => 'string',
+        base_name => 'worksheet',
+        description => 'Specify the worksheet for importing data',
+        format => '',
+        read_only => '',
+    },
+    'startcell' => {
+        datatype => 'string',
+        base_name => 'startcell',
+        description => 'Specify the starting position for importing data',
+        format => '',
+        read_only => '',
+    },
+    'insert' => {
+        datatype => 'boolean',
+        base_name => 'insert',
+        description => 'The specified import data is for insertion and overwrite.',
+        format => '',
+        read_only => '',
+    },
+    'convert_numeric_data' => {
+        datatype => 'boolean',
+        base_name => 'convertNumericData',
+        description => 'Specify whether to convert numerical data',
+        format => '',
+        read_only => '',
+    },
+    'splitter' => {
+        datatype => 'string',
+        base_name => 'splitter',
+        description => 'Specify the delimiter for the CSV format.',
+        format => '',
+        read_only => '',
+    },
+    'out_path' => {
+        datatype => 'string',
+        base_name => 'outPath',
+        description => '(Optional) The folder path where the workbook is stored. The default is null.',
+        format => '',
+        read_only => '',
+    },
+    'out_storage_name' => {
+        datatype => 'string',
+        base_name => 'outStorageName',
+        description => 'Output file Storage Name.',
+        format => '',
+        read_only => '',
+    },
+    'fonts_location' => {
+        datatype => 'string',
+        base_name => 'fontsLocation',
+        description => 'Use Custom fonts.',
+        format => '',
+        read_only => '',
+    },
+    'region' => {
+        datatype => 'string',
+        base_name => 'region',
+        description => 'Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.',
+        format => '',
+        read_only => '',
+    },
+    'password' => {
+        datatype => 'string',
+        base_name => 'password',
+        description => 'The password for opening spreadsheet file.',
+        format => '',
+        read_only => '',
+    },
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'datafile' => 'datafile',
     'spreadsheet' => 'Spreadsheet',
     'worksheet' => 'worksheet',
@@ -269,10 +301,9 @@ __PACKAGE__->attribute_map( {
     'out_storage_name' => 'outStorageName',
     'fonts_location' => 'fontsLocation',
     'region' => 'region',
-    'password' => 'password' 
-} );
+    'password' => 'password',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

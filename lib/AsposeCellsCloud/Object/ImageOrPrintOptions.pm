@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -35,39 +35,41 @@ use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
- 
-
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
-
-
 __PACKAGE__->mk_classdata('attribute_map' => {});
 __PACKAGE__->mk_classdata('swagger_types' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
+# primitive swagger types are passed through as-is
+my %PRIMITIVE_TYPES = map { $_ => 1 } (
+    'int', 'double', 'float', 'number', 'string', 'boolean', 'bool',
+    'object', 'File', 'map[string,object]',
+);
+
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
+    return $self;
+}
 
 # return perl hash
 sub to_hash {
-    return decode_json(JSON->new->convert_blessed->encode( shift ));
+    return decode_json(JSON->new->convert_blessed->encode(shift));
 }
 
 # used by JSON for serialization
-sub TO_JSON { 
+sub TO_JSON {
     my $self = shift;
     my $_data = {};
     foreach my $_key (keys %{$self->attribute_map}) {
@@ -82,227 +84,231 @@ sub TO_JSON {
 sub from_hash {
     my ($self, $hash) = @_;
 
+    return $self unless defined $hash && ref $hash eq 'HASH';
+
     # loop through attributes and use swagger_types to deserialize the data
-    while ( my ($_key, $_type) = each %{$self->swagger_types} ) {
-    	my $_json_attribute = $self->attribute_map->{$_key}; 
-        if ($_type =~ /^array\[/i) { # array
-            my $_subclass = substr($_type, 6, -1);
-            my @_array = ();
-            foreach my $_element (@{$hash->{$_json_attribute}}) {
-                push @_array, $self->_deserialize($_subclass, $_element);
-            }
-            $self->{$_key} = \@_array;
-        } elsif (exists $hash->{$_json_attribute}) { #hash(model), primitive, datetime
+    while (my ($_key, $_type) = each %{$self->swagger_types}) {
+        my $_json_attribute = $self->attribute_map->{$_key};
+        if (exists $hash->{$_json_attribute}) {
             $self->{$_key} = $self->_deserialize($_type, $hash->{$_json_attribute});
         } else {
-        	$log->debugf("Warning: %s (%s) does not exist in input hash\n", $_key, $_json_attribute);
+            $log->debugf("Warning: %s (%s) does not exist in input hash\n", $_key, $_json_attribute);
         }
     }
 
     return $self;
 }
 
-# deserialize non-array data
+# deserialize data by swagger type (arrays recurse into their element type)
 sub _deserialize {
     my ($self, $type, $data) = @_;
-    $log->debugf("deserializing %s with %s",Dumper($data), $type);
+    $log->debugf("deserializing %s with %s", $type, Dumper($data));
 
-    if ($type eq 'DateTime') {
+    return $data unless defined $data;
+
+    if ($type =~ /^ARRAY\[(.+)\]$/i) { # array
+        my $_subclass = $1;
+        return $data unless ref $data eq 'ARRAY';
+        my @_array = ();
+        foreach my $_element (@$data) {
+            push @_array, $self->_deserialize($_subclass, $_element);
+        }
+        return \@_array;
+    } elsif ($type eq 'DateTime') {
         return DateTime->from_epoch(epoch => str2time($data));
-    } elsif ( grep( /^$type$/, ('int', 'double', 'string', 'boolean'))) {
+    } elsif ($PRIMITIVE_TYPES{$type}) {
         return $data;
-    } else { # hash(model)
-        my $_instance = eval "AsposeCellsCloud::Object::$type->new()";
+    } else { # model
+        return $data unless ref $data eq 'HASH';
+        my $_instance = use_module("AsposeCellsCloud::Object::$type")->new();
         return $_instance->from_hash($data);
     }
 }
 
-
 __PACKAGE__->class_documentation({description => '',
                                   class => 'ImageOrPrintOptions',
-                                  required => [], # TODO
+                                  required => [],
 }                                 );
 
-
 __PACKAGE__->method_documentation({
-     'text_cross_type' => {
-     	datatype => 'string',
-     	base_name => 'TextCrossType',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'gridline_type' => {
-     	datatype => 'string',
-     	base_name => 'GridlineType',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'output_blank_page_when_nothing_to_print' => {
-     	datatype => 'boolean',
-     	base_name => 'OutputBlankPageWhenNothingToPrint',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'check_workbook_default_font' => {
-     	datatype => 'boolean',
-     	base_name => 'CheckWorkbookDefaultFont',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'default_font' => {
-     	datatype => 'string',
-     	base_name => 'DefaultFont',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_optimized' => {
-     	datatype => 'boolean',
-     	base_name => 'IsOptimized',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'page_count' => {
-     	datatype => 'int',
-     	base_name => 'PageCount',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'page_index' => {
-     	datatype => 'int',
-     	base_name => 'PageIndex',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_font_substitution_char_granularity' => {
-     	datatype => 'boolean',
-     	base_name => 'IsFontSubstitutionCharGranularity',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'transparent' => {
-     	datatype => 'boolean',
-     	base_name => 'Transparent',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'only_area' => {
-     	datatype => 'boolean',
-     	base_name => 'OnlyArea',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'svg_fit_to_view_port' => {
-     	datatype => 'boolean',
-     	base_name => 'SVGFitToViewPort',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'embeded_image_name_in_svg' => {
-     	datatype => 'string',
-     	base_name => 'EmbededImageNameInSvg',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'all_columns_in_one_page_per_sheet' => {
-     	datatype => 'boolean',
-     	base_name => 'AllColumnsInOnePagePerSheet',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'print_with_status_dialog' => {
-     	datatype => 'boolean',
-     	base_name => 'PrintWithStatusDialog',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'horizontal_resolution' => {
-     	datatype => 'int',
-     	base_name => 'HorizontalResolution',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'vertical_resolution' => {
-     	datatype => 'int',
-     	base_name => 'VerticalResolution',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'default_edit_language' => {
-     	datatype => 'string',
-     	base_name => 'DefaultEditLanguage',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'tiff_color_depth' => {
-     	datatype => 'string',
-     	base_name => 'TiffColorDepth',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'tiff_compression' => {
-     	datatype => 'string',
-     	base_name => 'TiffCompression',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'printing_page' => {
-     	datatype => 'string',
-     	base_name => 'PrintingPage',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'quality' => {
-     	datatype => 'int',
-     	base_name => 'Quality',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'image_type' => {
-     	datatype => 'string',
-     	base_name => 'ImageType',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'one_page_per_sheet' => {
-     	datatype => 'boolean',
-     	base_name => 'OnePagePerSheet',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'tiff_binarization_method' => {
-     	datatype => 'string',
-     	base_name => 'TiffBinarizationMethod',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},    
+    'text_cross_type' => {
+        datatype => 'string',
+        base_name => 'TextCrossType',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'gridline_type' => {
+        datatype => 'string',
+        base_name => 'GridlineType',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'output_blank_page_when_nothing_to_print' => {
+        datatype => 'boolean',
+        base_name => 'OutputBlankPageWhenNothingToPrint',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'check_workbook_default_font' => {
+        datatype => 'boolean',
+        base_name => 'CheckWorkbookDefaultFont',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'default_font' => {
+        datatype => 'string',
+        base_name => 'DefaultFont',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_optimized' => {
+        datatype => 'boolean',
+        base_name => 'IsOptimized',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'page_count' => {
+        datatype => 'int',
+        base_name => 'PageCount',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'page_index' => {
+        datatype => 'int',
+        base_name => 'PageIndex',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_font_substitution_char_granularity' => {
+        datatype => 'boolean',
+        base_name => 'IsFontSubstitutionCharGranularity',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'transparent' => {
+        datatype => 'boolean',
+        base_name => 'Transparent',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'only_area' => {
+        datatype => 'boolean',
+        base_name => 'OnlyArea',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'svg_fit_to_view_port' => {
+        datatype => 'boolean',
+        base_name => 'SVGFitToViewPort',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'embeded_image_name_in_svg' => {
+        datatype => 'string',
+        base_name => 'EmbededImageNameInSvg',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'all_columns_in_one_page_per_sheet' => {
+        datatype => 'boolean',
+        base_name => 'AllColumnsInOnePagePerSheet',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'print_with_status_dialog' => {
+        datatype => 'boolean',
+        base_name => 'PrintWithStatusDialog',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'horizontal_resolution' => {
+        datatype => 'int',
+        base_name => 'HorizontalResolution',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'vertical_resolution' => {
+        datatype => 'int',
+        base_name => 'VerticalResolution',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'default_edit_language' => {
+        datatype => 'string',
+        base_name => 'DefaultEditLanguage',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'tiff_color_depth' => {
+        datatype => 'string',
+        base_name => 'TiffColorDepth',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'tiff_compression' => {
+        datatype => 'string',
+        base_name => 'TiffCompression',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'printing_page' => {
+        datatype => 'string',
+        base_name => 'PrintingPage',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'quality' => {
+        datatype => 'int',
+        base_name => 'Quality',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'image_type' => {
+        datatype => 'string',
+        base_name => 'ImageType',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'one_page_per_sheet' => {
+        datatype => 'boolean',
+        base_name => 'OnePagePerSheet',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'tiff_binarization_method' => {
+        datatype => 'string',
+        base_name => 'TiffBinarizationMethod',
+        description => '',
+        format => '',
+        read_only => '',
+    },
 });
 
-__PACKAGE__->swagger_types( {
+__PACKAGE__->swagger_types({
     'text_cross_type' => 'string',
     'gridline_type' => 'string',
     'output_blank_page_when_nothing_to_print' => 'boolean',
@@ -327,10 +333,10 @@ __PACKAGE__->swagger_types( {
     'quality' => 'int',
     'image_type' => 'string',
     'one_page_per_sheet' => 'boolean',
-    'tiff_binarization_method' => 'string' 
-} );
+    'tiff_binarization_method' => 'string',
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'text_cross_type' => 'TextCrossType',
     'gridline_type' => 'GridlineType',
     'output_blank_page_when_nothing_to_print' => 'OutputBlankPageWhenNothingToPrint',
@@ -355,10 +361,9 @@ __PACKAGE__->attribute_map( {
     'quality' => 'Quality',
     'image_type' => 'ImageType',
     'one_page_per_sheet' => 'OnePagePerSheet',
-    'tiff_binarization_method' => 'TiffBinarizationMethod' 
-} );
+    'tiff_binarization_method' => 'TiffBinarizationMethod',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -29,171 +29,199 @@ require 5.6.0;
 use strict;
 use warnings;
 use utf8;
-use JSON ;
+use JSON;
 use Data::Dumper;
 use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
 use File::Basename;
+use Carp qw(croak);
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
 __PACKAGE__->mk_classdata('attribute_map' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
-
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
-
+    return $self;
+}
 
 # Run Operation Request
-# PostWorkbookGetSmartMarkerResultRequest.name : The file name.  ,
-# PostWorkbookGetSmartMarkerResultRequest.xmlFile : The xml file full path, if empty the data is read from request body.  ,
-# PostWorkbookGetSmartMarkerResultRequest.folder : The folder where the file is situated.  ,
-# PostWorkbookGetSmartMarkerResultRequest.outPath : The path to save result  ,
-# PostWorkbookGetSmartMarkerResultRequest.storageName : The storage name where the file is situated.  ,
-# PostWorkbookGetSmartMarkerResultRequest.outStorageName : The storage name where the result file is situated.   
+# PostWorkbookGetSmartMarkerResultRequest.name : The file name.
+# PostWorkbookGetSmartMarkerResultRequest.xmlFile : The xml file full path, if empty the data is read from request body.
+# PostWorkbookGetSmartMarkerResultRequest.folder : The folder where the file is situated.
+# PostWorkbookGetSmartMarkerResultRequest.outPath : The path to save result
+# PostWorkbookGetSmartMarkerResultRequest.storageName : The storage name where the file is situated.
+# PostWorkbookGetSmartMarkerResultRequest.outStorageName : The storage name where the result file is situated.
 
 {
     my $params = {
-       'client' =>{
+        'client' => {
             data_type => 'ApiClient',
             description => 'API Client.',
             required => '0',
-       }
+        },
     };
-    __PACKAGE__->method_documentation->{ 'post_workbook_get_smart_marker_result' } = { 
-    	summary => 'Smart marker processing.',
+    __PACKAGE__->method_documentation->{'post_workbook_get_smart_marker_result'} = {
+        summary => 'Smart marker processing.',
         params => $params,
-        returns => 'string',
+        returns => 'File',
     };
 }
 
-sub run_http_request {
+# Build the HTTP request description without performing any I/O.
+# Returns { method, path, query_params, header_params, form_params, body }.
+sub create_http_request {
     my ($self, %args) = @_;
 
     my $client = $args{'client'};
 
+    # verify the required parameter 'name' is set
+    unless (defined $self->name) {
+        croak("Missing the required parameter 'name' when calling post_workbook_get_smart_marker_result");
+    }
+
     # parse inputs
     my $_resource_path = 'v3.0/cells/{name}/smartmarker';
-
     my $_method = 'POST';
     my $query_params = {};
     my $header_params = {};
     my $form_params = {};
-
+    my $_body_data;
 
     my $_header_accept = $client->select_header_accept('application/json');
     if ($_header_accept) {
         $header_params->{'Accept'} = $_header_accept;
     }
     $header_params->{'Content-Type'} = $client->select_header_content_type('application/json');
-    if(defined $self->name){
+
+    if (defined $self->name) {
         my $_base_variable = "{" . "name" . "}";
         my $_base_value = $client->to_path_value($self->name);
-        $_resource_path =~ s/$_base_variable/$_base_value/g;        
-    } 
-    if(defined $self->xml_file){
-        $query_params->{'xmlFile'} = $client->to_query_value($self->xml_file);      
+        $_resource_path =~ s/\Q$_base_variable\E/$_base_value/g;
     }
 
-    if(defined $self->folder){
-        $query_params->{'folder'} = $client->to_query_value($self->folder);      
+    if (defined $self->xml_file) {
+        $query_params->{'xmlFile'} = $client->to_query_value($self->xml_file);
+    }
+    if (defined $self->folder) {
+        $query_params->{'folder'} = $client->to_query_value($self->folder);
+    }
+    if (defined $self->out_path) {
+        $query_params->{'outPath'} = $client->to_query_value($self->out_path);
+    }
+    if (defined $self->storage_name) {
+        $query_params->{'storageName'} = $client->to_query_value($self->storage_name);
+    }
+    if (defined $self->out_storage_name) {
+        $query_params->{'outStorageName'} = $client->to_query_value($self->out_storage_name);
     }
 
-    if(defined $self->out_path){
-        $query_params->{'outPath'} = $client->to_query_value($self->out_path);      
-    }
+    return {
+        method => $_method,
+        path => $_resource_path,
+        query_params => $query_params,
+        header_params => $header_params,
+        form_params => $form_params,
+        body => $_body_data,
+    };
+}
 
-    if(defined $self->storage_name){
-        $query_params->{'storageName'} = $client->to_query_value($self->storage_name);      
-    }
+# Run the operation through the given API client and return the response.
+sub run_http_request {
+    my ($self, %args) = @_;
 
-    if(defined $self->out_storage_name){
-        $query_params->{'outStorageName'} = $client->to_query_value($self->out_storage_name);      
-    } 
-    my $_body_data;
-
- 
+    my $client = $args{'client'};
+    my $http_request = $self->create_http_request('client' => $client);
 
     # authentication setting, if any
     my $auth_settings = [qw()];
 
     # make the API Call
-    my $response = $client->call_api($_resource_path, $_method, $query_params, $form_params, $header_params, $_body_data, $auth_settings);
+    my $response = $client->call_api(
+        $http_request->{path},
+        $http_request->{method},
+        $http_request->{query_params},
+        $http_request->{form_params},
+        $http_request->{header_params},
+        $http_request->{body},
+        $auth_settings,
+    );
     return $response;
 }
 
-
-__PACKAGE__->method_documentation({
-     'name' => {
-     	datatype => 'string',
-     	base_name => 'name',
-     	description => 'The file name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'xml_file' => {
-     	datatype => 'string',
-     	base_name => 'xmlFile',
-     	description => 'The xml file full path, if empty the data is read from request body.',
-     	format => '',
-     	read_only => '',
-     		},
-     'folder' => {
-     	datatype => 'string',
-     	base_name => 'folder',
-     	description => 'The folder where the file is situated.',
-     	format => '',
-     	read_only => '',
-     		},
-     'out_path' => {
-     	datatype => 'string',
-     	base_name => 'outPath',
-     	description => 'The path to save result',
-     	format => '',
-     	read_only => '',
-     		},
-     'storage_name' => {
-     	datatype => 'string',
-     	base_name => 'storageName',
-     	description => 'The storage name where the file is situated.',
-     	format => '',
-     	read_only => '',
-     		},
-     'out_storage_name' => {
-     	datatype => 'string',
-     	base_name => 'outStorageName',
-     	description => 'The storage name where the result file is situated.',
-     	format => '',
-     	read_only => '',
-     		},    
+__PACKAGE__->class_documentation({
+    description => 'Smart marker processing.',
+    class => 'PostWorkbookGetSmartMarkerResultRequest',
+    required => ['name'],
 });
 
+__PACKAGE__->method_documentation({
+    'name' => {
+        datatype => 'string',
+        base_name => 'name',
+        description => 'The file name.',
+        format => '',
+        read_only => '',
+    },
+    'xml_file' => {
+        datatype => 'string',
+        base_name => 'xmlFile',
+        description => 'The xml file full path, if empty the data is read from request body.',
+        format => '',
+        read_only => '',
+    },
+    'folder' => {
+        datatype => 'string',
+        base_name => 'folder',
+        description => 'The folder where the file is situated.',
+        format => '',
+        read_only => '',
+    },
+    'out_path' => {
+        datatype => 'string',
+        base_name => 'outPath',
+        description => 'The path to save result',
+        format => '',
+        read_only => '',
+    },
+    'storage_name' => {
+        datatype => 'string',
+        base_name => 'storageName',
+        description => 'The storage name where the file is situated.',
+        format => '',
+        read_only => '',
+    },
+    'out_storage_name' => {
+        datatype => 'string',
+        base_name => 'outStorageName',
+        description => 'The storage name where the result file is situated.',
+        format => '',
+        read_only => '',
+    },
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'name' => 'name',
     'xml_file' => 'xmlFile',
     'folder' => 'folder',
     'out_path' => 'outPath',
     'storage_name' => 'storageName',
-    'out_storage_name' => 'outStorageName' 
-} );
+    'out_storage_name' => 'outStorageName',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

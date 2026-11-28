@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -29,158 +29,191 @@ require 5.6.0;
 use strict;
 use warnings;
 use utf8;
-use JSON ;
+use JSON;
 use Data::Dumper;
 use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
 use File::Basename;
+use Carp qw(croak);
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
 __PACKAGE__->mk_classdata('attribute_map' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
-
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
-
+    return $self;
+}
 
 # Run Operation Request
-# MoveFileRequest.srcPath :   ,
-# MoveFileRequest.destPath :   ,
-# MoveFileRequest.srcStorageName :   ,
-# MoveFileRequest.destStorageName :   ,
-# MoveFileRequest.versionId :    
+# MoveFileRequest.srcPath : 
+# MoveFileRequest.destPath : 
+# MoveFileRequest.srcStorageName : 
+# MoveFileRequest.destStorageName : 
+# MoveFileRequest.versionId : 
 
 {
     my $params = {
-       'client' =>{
+        'client' => {
             data_type => 'ApiClient',
             description => 'API Client.',
             required => '0',
-       }
+        },
     };
-    __PACKAGE__->method_documentation->{ 'move_file' } = { 
-    	summary => '',
+    __PACKAGE__->method_documentation->{'move_file'} = {
+        summary => '',
         params => $params,
-        returns => '',
+        returns => 'void',
     };
 }
 
-sub run_http_request {
+# Build the HTTP request description without performing any I/O.
+# Returns { method, path, query_params, header_params, form_params, body }.
+sub create_http_request {
     my ($self, %args) = @_;
 
     my $client = $args{'client'};
 
+    # verify the required parameter 'src_path' is set
+    unless (defined $self->src_path) {
+        croak("Missing the required parameter 'src_path' when calling move_file");
+    }
+    # verify the required parameter 'dest_path' is set
+    unless (defined $self->dest_path) {
+        croak("Missing the required parameter 'dest_path' when calling move_file");
+    }
+
     # parse inputs
     my $_resource_path = 'v4.0/cells/storage/file/move/{srcPath}';
-
     my $_method = 'PUT';
     my $query_params = {};
     my $header_params = {};
     my $form_params = {};
-
+    my $_body_data;
 
     my $_header_accept = $client->select_header_accept('application/json');
     if ($_header_accept) {
         $header_params->{'Accept'} = $_header_accept;
     }
     $header_params->{'Content-Type'} = $client->select_header_content_type('application/json');
-    if(defined $self->src_path){
+
+    if (defined $self->src_path) {
         my $_base_variable = "{" . "srcPath" . "}";
         my $_base_value = $client->to_path_value($self->src_path);
-        $_resource_path =~ s/$_base_variable/$_base_value/g;        
-    } 
-    if(defined $self->dest_path){
-        $query_params->{'destPath'} = $client->to_query_value($self->dest_path);      
+        $_resource_path =~ s/\Q$_base_variable\E/$_base_value/g;
     }
 
-    if(defined $self->src_storage_name){
-        $query_params->{'srcStorageName'} = $client->to_query_value($self->src_storage_name);      
+    if (defined $self->dest_path) {
+        $query_params->{'destPath'} = $client->to_query_value($self->dest_path);
+    }
+    if (defined $self->src_storage_name) {
+        $query_params->{'srcStorageName'} = $client->to_query_value($self->src_storage_name);
+    }
+    if (defined $self->dest_storage_name) {
+        $query_params->{'destStorageName'} = $client->to_query_value($self->dest_storage_name);
+    }
+    if (defined $self->version_id) {
+        $query_params->{'versionId'} = $client->to_query_value($self->version_id);
     }
 
-    if(defined $self->dest_storage_name){
-        $query_params->{'destStorageName'} = $client->to_query_value($self->dest_storage_name);      
-    }
+    return {
+        method => $_method,
+        path => $_resource_path,
+        query_params => $query_params,
+        header_params => $header_params,
+        form_params => $form_params,
+        body => $_body_data,
+    };
+}
 
-    if(defined $self->version_id){
-        $query_params->{'versionId'} = $client->to_query_value($self->version_id);      
-    } 
-    my $_body_data;
+# Run the operation through the given API client and return the response.
+sub run_http_request {
+    my ($self, %args) = @_;
 
- 
+    my $client = $args{'client'};
+    my $http_request = $self->create_http_request('client' => $client);
 
     # authentication setting, if any
     my $auth_settings = [qw()];
 
     # make the API Call
-    my $response = $client->call_api($_resource_path, $_method, $query_params, $form_params, $header_params, $_body_data, $auth_settings);
+    my $response = $client->call_api(
+        $http_request->{path},
+        $http_request->{method},
+        $http_request->{query_params},
+        $http_request->{form_params},
+        $http_request->{header_params},
+        $http_request->{body},
+        $auth_settings,
+    );
     return $response;
 }
 
-
-__PACKAGE__->method_documentation({
-     'src_path' => {
-     	datatype => 'string',
-     	base_name => 'srcPath',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'dest_path' => {
-     	datatype => 'string',
-     	base_name => 'destPath',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'src_storage_name' => {
-     	datatype => 'string',
-     	base_name => 'srcStorageName',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'dest_storage_name' => {
-     	datatype => 'string',
-     	base_name => 'destStorageName',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'version_id' => {
-     	datatype => 'string',
-     	base_name => 'versionId',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},    
+__PACKAGE__->class_documentation({
+    description => '',
+    class => 'MoveFileRequest',
+    required => ['src_path', 'dest_path'],
 });
 
+__PACKAGE__->method_documentation({
+    'src_path' => {
+        datatype => 'string',
+        base_name => 'srcPath',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'dest_path' => {
+        datatype => 'string',
+        base_name => 'destPath',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'src_storage_name' => {
+        datatype => 'string',
+        base_name => 'srcStorageName',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'dest_storage_name' => {
+        datatype => 'string',
+        base_name => 'destStorageName',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'version_id' => {
+        datatype => 'string',
+        base_name => 'versionId',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'src_path' => 'srcPath',
     'dest_path' => 'destPath',
     'src_storage_name' => 'srcStorageName',
     'dest_storage_name' => 'destStorageName',
-    'version_id' => 'versionId' 
-} );
+    'version_id' => 'versionId',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

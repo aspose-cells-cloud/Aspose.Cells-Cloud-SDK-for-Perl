@@ -1,24 +1,19 @@
-use lib '..\lib';
+#!/usr/bin/env perl
 use strict;
 use warnings;
-use File::Slurp;
-use MIME::Base64;
-use AsposeCellsCloud::ApiClient;
-use AsposeCellsCloud::CellsApi;
-use AsposeCellsCloud::Configuration;
-use AsposeCellsCloud::Request::ConvertSpreadsheetRequest;
-# use AsposeCellsCloud::CellsApi;
+use utf8;
 
-# my $CellsCloudClientId = "....";  # get from https://dashboard.aspose.cloud/#/applications
-# my $CellsCloudClientSecret = "....";  # get from https://dashboard.aspose.cloud/#/applications
-my $config = AsposeCellsCloud::Configuration->new( client_id => $ENV{'CellsCloudClientId'}, client_secret => $ENV{'CellsCloudClientSecret'});
-my $instance = AsposeCellsCloud::CellsApi->new(AsposeCellsCloud::ApiClient->new( $config));
+use FindBin qw($Bin);
+use lib "$Bin", "$Bin/../lib";
 
-my $request = AsposeCellsCloud::Request::ConvertSpreadsheetRequest->new();
-$request->{spreadsheet} =  'EmployeeSalesSummary.xlsx';
-$request->{format} = 'pdf';
-my $response = $instance->put_convert_workbook(request=> $request);
-open (my $fh, '>', 'EmployeeSalesSummary.pdf') or die "No open EmployeeSalesSummary.pdf $!";
-binmode($fh);
-print $fh $response;
-close($fh);
+use common qw(client_from_env data_path output_path run);
+use AsposeCellsCloud::Converter qw(convert FORMAT_PDF);
+
+run(sub {
+    my $client = client_from_env();
+    my $output = output_path('EmployeeSalesSummary.pdf');
+
+    convert($client, data_path('EmployeeSalesSummary.xlsx'), $output, FORMAT_PDF);
+
+    print "Converted EmployeeSalesSummary.xlsx to $output\n";
+});

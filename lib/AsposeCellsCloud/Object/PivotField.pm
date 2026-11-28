@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -35,39 +35,41 @@ use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
-use AsposeCellsCloud::Object::PivotItem; 
-
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
-
-
 __PACKAGE__->mk_classdata('attribute_map' => {});
 __PACKAGE__->mk_classdata('swagger_types' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
+# primitive swagger types are passed through as-is
+my %PRIMITIVE_TYPES = map { $_ => 1 } (
+    'int', 'double', 'float', 'number', 'string', 'boolean', 'bool',
+    'object', 'File', 'map[string,object]',
+);
+
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
+    return $self;
+}
 
 # return perl hash
 sub to_hash {
-    return decode_json(JSON->new->convert_blessed->encode( shift ));
+    return decode_json(JSON->new->convert_blessed->encode(shift));
 }
 
 # used by JSON for serialization
-sub TO_JSON { 
+sub TO_JSON {
     my $self = shift;
     my $_data = {};
     foreach my $_key (keys %{$self->attribute_map}) {
@@ -82,325 +84,329 @@ sub TO_JSON {
 sub from_hash {
     my ($self, $hash) = @_;
 
+    return $self unless defined $hash && ref $hash eq 'HASH';
+
     # loop through attributes and use swagger_types to deserialize the data
-    while ( my ($_key, $_type) = each %{$self->swagger_types} ) {
-    	my $_json_attribute = $self->attribute_map->{$_key}; 
-        if ($_type =~ /^array\[/i) { # array
-            my $_subclass = substr($_type, 6, -1);
-            my @_array = ();
-            foreach my $_element (@{$hash->{$_json_attribute}}) {
-                push @_array, $self->_deserialize($_subclass, $_element);
-            }
-            $self->{$_key} = \@_array;
-        } elsif (exists $hash->{$_json_attribute}) { #hash(model), primitive, datetime
+    while (my ($_key, $_type) = each %{$self->swagger_types}) {
+        my $_json_attribute = $self->attribute_map->{$_key};
+        if (exists $hash->{$_json_attribute}) {
             $self->{$_key} = $self->_deserialize($_type, $hash->{$_json_attribute});
         } else {
-        	$log->debugf("Warning: %s (%s) does not exist in input hash\n", $_key, $_json_attribute);
+            $log->debugf("Warning: %s (%s) does not exist in input hash\n", $_key, $_json_attribute);
         }
     }
 
     return $self;
 }
 
-# deserialize non-array data
+# deserialize data by swagger type (arrays recurse into their element type)
 sub _deserialize {
     my ($self, $type, $data) = @_;
-    $log->debugf("deserializing %s with %s",Dumper($data), $type);
+    $log->debugf("deserializing %s with %s", $type, Dumper($data));
 
-    if ($type eq 'DateTime') {
+    return $data unless defined $data;
+
+    if ($type =~ /^ARRAY\[(.+)\]$/i) { # array
+        my $_subclass = $1;
+        return $data unless ref $data eq 'ARRAY';
+        my @_array = ();
+        foreach my $_element (@$data) {
+            push @_array, $self->_deserialize($_subclass, $_element);
+        }
+        return \@_array;
+    } elsif ($type eq 'DateTime') {
         return DateTime->from_epoch(epoch => str2time($data));
-    } elsif ( grep( /^$type$/, ('int', 'double', 'string', 'boolean'))) {
+    } elsif ($PRIMITIVE_TYPES{$type}) {
         return $data;
-    } else { # hash(model)
-        my $_instance = eval "AsposeCellsCloud::Object::$type->new()";
+    } else { # model
+        return $data unless ref $data eq 'HASH';
+        my $_instance = use_module("AsposeCellsCloud::Object::$type")->new();
         return $_instance->from_hash($data);
     }
 }
 
-
-__PACKAGE__->class_documentation({description => '           Represents a field in a PivotTable report.           ',
+__PACKAGE__->class_documentation({description => 'Represents a field in a PivotTable report.',
                                   class => 'PivotField',
-                                  required => [], # TODO
+                                  required => [],
 }                                 );
 
-
 __PACKAGE__->method_documentation({
-     'auto_show_count' => {
-     	datatype => 'int',
-     	base_name => 'AutoShowCount',
-     	description => 'Represent the number of top or bottom items            that are automatically shown in the specified PivotTable field.',
-     	format => '',
-     	read_only => '',
-     		},
-     'auto_show_field' => {
-     	datatype => 'int',
-     	base_name => 'AutoShowField',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'auto_sort_field' => {
-     	datatype => 'int',
-     	base_name => 'AutoSortField',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'base_field' => {
-     	datatype => 'int',
-     	base_name => 'BaseField',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'base_index' => {
-     	datatype => 'int',
-     	base_name => 'BaseIndex',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'base_item' => {
-     	datatype => 'int',
-     	base_name => 'BaseItem',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'base_item_position' => {
-     	datatype => 'string',
-     	base_name => 'BaseItemPosition',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'current_page_item' => {
-     	datatype => 'int',
-     	base_name => 'CurrentPageItem',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'data_display_format' => {
-     	datatype => 'string',
-     	base_name => 'DataDisplayFormat',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'display_name' => {
-     	datatype => 'string',
-     	base_name => 'DisplayName',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'drag_to_column' => {
-     	datatype => 'boolean',
-     	base_name => 'DragToColumn',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'drag_to_data' => {
-     	datatype => 'boolean',
-     	base_name => 'DragToData',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'drag_to_hide' => {
-     	datatype => 'boolean',
-     	base_name => 'DragToHide',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'drag_to_page' => {
-     	datatype => 'boolean',
-     	base_name => 'DragToPage',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'drag_to_row' => {
-     	datatype => 'boolean',
-     	base_name => 'DragToRow',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'function' => {
-     	datatype => 'string',
-     	base_name => 'Function',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'insert_blank_row' => {
-     	datatype => 'boolean',
-     	base_name => 'InsertBlankRow',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_ascend_show' => {
-     	datatype => 'boolean',
-     	base_name => 'IsAscendShow',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_ascend_sort' => {
-     	datatype => 'boolean',
-     	base_name => 'IsAscendSort',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_auto_show' => {
-     	datatype => 'boolean',
-     	base_name => 'IsAutoShow',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_auto_sort' => {
-     	datatype => 'boolean',
-     	base_name => 'IsAutoSort',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_auto_subtotals' => {
-     	datatype => 'boolean',
-     	base_name => 'IsAutoSubtotals',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_calculated_field' => {
-     	datatype => 'boolean',
-     	base_name => 'IsCalculatedField',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_include_new_items_in_filter' => {
-     	datatype => 'boolean',
-     	base_name => 'IsIncludeNewItemsInFilter',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_insert_page_breaks_between_items' => {
-     	datatype => 'boolean',
-     	base_name => 'IsInsertPageBreaksBetweenItems',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_multiple_item_selection_allowed' => {
-     	datatype => 'boolean',
-     	base_name => 'IsMultipleItemSelectionAllowed',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_repeat_item_labels' => {
-     	datatype => 'boolean',
-     	base_name => 'IsRepeatItemLabels',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'item_count' => {
-     	datatype => 'int',
-     	base_name => 'ItemCount',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'items' => {
-     	datatype => 'ARRAY[string]',
-     	base_name => 'Items',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'name' => {
-     	datatype => 'string',
-     	base_name => 'Name',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'number' => {
-     	datatype => 'int',
-     	base_name => 'Number',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'number_format' => {
-     	datatype => 'string',
-     	base_name => 'NumberFormat',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'original_items' => {
-     	datatype => 'ARRAY[string]',
-     	base_name => 'OriginalItems',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'pivot_items' => {
-     	datatype => 'ARRAY[PivotItem]',
-     	base_name => 'PivotItems',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'position' => {
-     	datatype => 'int',
-     	base_name => 'Position',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'show_all_items' => {
-     	datatype => 'boolean',
-     	base_name => 'ShowAllItems',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'show_compact' => {
-     	datatype => 'boolean',
-     	base_name => 'ShowCompact',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'show_in_outline_form' => {
-     	datatype => 'boolean',
-     	base_name => 'ShowInOutlineForm',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'show_subtotal_at_top' => {
-     	datatype => 'boolean',
-     	base_name => 'ShowSubtotalAtTop',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},    
+    'auto_show_count' => {
+        datatype => 'int',
+        base_name => 'AutoShowCount',
+        description => 'Represent the number of top or bottom items that are automatically shown in the specified PivotTable field.',
+        format => '',
+        read_only => '',
+    },
+    'auto_show_field' => {
+        datatype => 'int',
+        base_name => 'AutoShowField',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'auto_sort_field' => {
+        datatype => 'int',
+        base_name => 'AutoSortField',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'base_field' => {
+        datatype => 'int',
+        base_name => 'BaseField',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'base_index' => {
+        datatype => 'int',
+        base_name => 'BaseIndex',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'base_item' => {
+        datatype => 'int',
+        base_name => 'BaseItem',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'base_item_position' => {
+        datatype => 'string',
+        base_name => 'BaseItemPosition',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'current_page_item' => {
+        datatype => 'int',
+        base_name => 'CurrentPageItem',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'data_display_format' => {
+        datatype => 'string',
+        base_name => 'DataDisplayFormat',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'display_name' => {
+        datatype => 'string',
+        base_name => 'DisplayName',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'drag_to_column' => {
+        datatype => 'boolean',
+        base_name => 'DragToColumn',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'drag_to_data' => {
+        datatype => 'boolean',
+        base_name => 'DragToData',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'drag_to_hide' => {
+        datatype => 'boolean',
+        base_name => 'DragToHide',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'drag_to_page' => {
+        datatype => 'boolean',
+        base_name => 'DragToPage',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'drag_to_row' => {
+        datatype => 'boolean',
+        base_name => 'DragToRow',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'function' => {
+        datatype => 'string',
+        base_name => 'Function',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'insert_blank_row' => {
+        datatype => 'boolean',
+        base_name => 'InsertBlankRow',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_ascend_show' => {
+        datatype => 'boolean',
+        base_name => 'IsAscendShow',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_ascend_sort' => {
+        datatype => 'boolean',
+        base_name => 'IsAscendSort',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_auto_show' => {
+        datatype => 'boolean',
+        base_name => 'IsAutoShow',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_auto_sort' => {
+        datatype => 'boolean',
+        base_name => 'IsAutoSort',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_auto_subtotals' => {
+        datatype => 'boolean',
+        base_name => 'IsAutoSubtotals',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_calculated_field' => {
+        datatype => 'boolean',
+        base_name => 'IsCalculatedField',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_include_new_items_in_filter' => {
+        datatype => 'boolean',
+        base_name => 'IsIncludeNewItemsInFilter',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_insert_page_breaks_between_items' => {
+        datatype => 'boolean',
+        base_name => 'IsInsertPageBreaksBetweenItems',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_multiple_item_selection_allowed' => {
+        datatype => 'boolean',
+        base_name => 'IsMultipleItemSelectionAllowed',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_repeat_item_labels' => {
+        datatype => 'boolean',
+        base_name => 'IsRepeatItemLabels',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'item_count' => {
+        datatype => 'int',
+        base_name => 'ItemCount',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'items' => {
+        datatype => 'ARRAY[string]',
+        base_name => 'Items',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'name' => {
+        datatype => 'string',
+        base_name => 'Name',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'number' => {
+        datatype => 'int',
+        base_name => 'Number',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'number_format' => {
+        datatype => 'string',
+        base_name => 'NumberFormat',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'original_items' => {
+        datatype => 'ARRAY[string]',
+        base_name => 'OriginalItems',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'pivot_items' => {
+        datatype => 'ARRAY[PivotItem]',
+        base_name => 'PivotItems',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'position' => {
+        datatype => 'int',
+        base_name => 'Position',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'show_all_items' => {
+        datatype => 'boolean',
+        base_name => 'ShowAllItems',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'show_compact' => {
+        datatype => 'boolean',
+        base_name => 'ShowCompact',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'show_in_outline_form' => {
+        datatype => 'boolean',
+        base_name => 'ShowInOutlineForm',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'show_subtotal_at_top' => {
+        datatype => 'boolean',
+        base_name => 'ShowSubtotalAtTop',
+        description => '',
+        format => '',
+        read_only => '',
+    },
 });
 
-__PACKAGE__->swagger_types( {
+__PACKAGE__->swagger_types({
     'auto_show_count' => 'int',
     'auto_show_field' => 'int',
     'auto_sort_field' => 'int',
@@ -439,10 +445,10 @@ __PACKAGE__->swagger_types( {
     'show_all_items' => 'boolean',
     'show_compact' => 'boolean',
     'show_in_outline_form' => 'boolean',
-    'show_subtotal_at_top' => 'boolean' 
-} );
+    'show_subtotal_at_top' => 'boolean',
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'auto_show_count' => 'AutoShowCount',
     'auto_show_field' => 'AutoShowField',
     'auto_sort_field' => 'AutoSortField',
@@ -481,10 +487,9 @@ __PACKAGE__->attribute_map( {
     'show_all_items' => 'ShowAllItems',
     'show_compact' => 'ShowCompact',
     'show_in_outline_form' => 'ShowInOutlineForm',
-    'show_subtotal_at_top' => 'ShowSubtotalAtTop' 
-} );
+    'show_subtotal_at_top' => 'ShowSubtotalAtTop',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

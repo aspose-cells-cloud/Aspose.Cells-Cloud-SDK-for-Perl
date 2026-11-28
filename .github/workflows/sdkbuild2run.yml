@@ -59,3 +59,12 @@ jobs:
           perl Build.PL && ./Build
           cd examples
           perl .\Example_QuickStart.pl
+          perl .\Example_CalculateFormula.pl
+          perl .\Example_ConvertWorkbook.pl
+          perl .\Example_GetWorksheetCell.pl
+          perl .\Example_MergeWorkbooks.pl
+          perl .\Example_Protection.pl
+          perl .\Example_SplitWorkbook.pl
+          perl .\Example_StorageManagement.pl
+          perl .\Example_TextProcessing.pl
+          perl .\Example_WorksheetManagement.pl

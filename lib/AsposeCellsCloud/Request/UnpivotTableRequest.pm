@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -29,186 +29,219 @@ require 5.6.0;
 use strict;
 use warnings;
 use utf8;
-use JSON ;
+use JSON;
 use Data::Dumper;
 use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
 use File::Basename;
+use Carp qw(croak);
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
 __PACKAGE__->mk_classdata('attribute_map' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
-
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
-
+    return $self;
+}
 
 # Run Operation Request
-# UnpivotTableRequest.Spreadsheet : Upload spreadsheet file.  ,
-# UnpivotTableRequest.worksheet : The worksheet name containing the table to unpivot.  ,
-# UnpivotTableRequest.index : The zero-based index of the table (ListObject) to unpivot.  ,
-# UnpivotTableRequest.skipEmptyValue : If true, empty cells are skipped in the output. Default is true.  ,
-# UnpivotTableRequest.outPath : (Optional) The folder path where the workbook is stored. The default is null.  ,
-# UnpivotTableRequest.outStorageName : Output file Storage Name.  ,
-# UnpivotTableRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.  ,
-# UnpivotTableRequest.password : The password for opening spreadsheet file.   
+# UnpivotTableRequest.Spreadsheet : Upload spreadsheet file.
+# UnpivotTableRequest.worksheet : The worksheet name containing the table to unpivot.
+# UnpivotTableRequest.index : The zero-based index of the table (ListObject) to unpivot.
+# UnpivotTableRequest.skipEmptyValue : If true, empty cells are skipped in the output. Default is true.
+# UnpivotTableRequest.outPath : (Optional) The folder path where the workbook is stored. The default is null.
+# UnpivotTableRequest.outStorageName : Output file Storage Name.
+# UnpivotTableRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.
+# UnpivotTableRequest.password : The password for opening spreadsheet file.
 
 {
     my $params = {
-       'client' =>{
+        'client' => {
             data_type => 'ApiClient',
             description => 'API Client.',
             required => '0',
-       }
+        },
     };
-    __PACKAGE__->method_documentation->{ 'unpivot_table' } = { 
-    	summary => 'Unpivots data from the specified table, converting columns to rows.',
+    __PACKAGE__->method_documentation->{'unpivot_table'} = {
+        summary => 'Unpivots data from the specified table, converting columns to rows.',
         params => $params,
-        returns => 'string',
+        returns => 'File',
     };
 }
 
-sub run_http_request {
+# Build the HTTP request description without performing any I/O.
+# Returns { method, path, query_params, header_params, form_params, body }.
+sub create_http_request {
     my ($self, %args) = @_;
 
     my $client = $args{'client'};
 
+    # verify the required parameter 'spreadsheet' is set
+    unless (defined $self->spreadsheet) {
+        croak("Missing the required parameter 'spreadsheet' when calling unpivot_table");
+    }
+    # verify the required parameter 'worksheet' is set
+    unless (defined $self->worksheet) {
+        croak("Missing the required parameter 'worksheet' when calling unpivot_table");
+    }
+    # verify the required parameter 'index' is set
+    unless (defined $self->index) {
+        croak("Missing the required parameter 'index' when calling unpivot_table");
+    }
+
     # parse inputs
     my $_resource_path = 'v4.0/cells/unpivot/table';
-
     my $_method = 'PUT';
     my $query_params = {};
     my $header_params = {};
     my $form_params = {};
-
+    my $_body_data;
 
     my $_header_accept = $client->select_header_accept('application/json');
     if ($_header_accept) {
         $header_params->{'Accept'} = $_header_accept;
     }
     $header_params->{'Content-Type'} = $client->select_header_content_type('multipart/form-data');
- 
-    if(defined $self->worksheet){
-        $query_params->{'worksheet'} = $client->to_query_value($self->worksheet);      
+
+    if (defined $self->worksheet) {
+        $query_params->{'worksheet'} = $client->to_query_value($self->worksheet);
+    }
+    if (defined $self->index) {
+        $query_params->{'index'} = $client->to_query_value($self->index);
+    }
+    if (defined $self->skip_empty_value) {
+        $query_params->{'skipEmptyValue'} = $client->to_query_value($self->skip_empty_value);
+    }
+    if (defined $self->out_path) {
+        $query_params->{'outPath'} = $client->to_query_value($self->out_path);
+    }
+    if (defined $self->out_storage_name) {
+        $query_params->{'outStorageName'} = $client->to_query_value($self->out_storage_name);
+    }
+    if (defined $self->region) {
+        $query_params->{'region'} = $client->to_query_value($self->region);
+    }
+    if (defined $self->password) {
+        $query_params->{'password'} = $client->to_query_value($self->password);
     }
 
-    if(defined $self->index){
-        $query_params->{'index'} = $client->to_query_value($self->index);      
+    if (defined $self->spreadsheet) {
+        $form_params->{basename($self->spreadsheet)} = [$self->spreadsheet, basename($self->spreadsheet), 'application/octet-stream'];
     }
 
-    if(defined $self->skip_empty_value){
-        $query_params->{'skipEmptyValue'} = $client->to_query_value($self->skip_empty_value);      
-    }
+    return {
+        method => $_method,
+        path => $_resource_path,
+        query_params => $query_params,
+        header_params => $header_params,
+        form_params => $form_params,
+        body => $_body_data,
+    };
+}
 
-    if(defined $self->out_path){
-        $query_params->{'outPath'} = $client->to_query_value($self->out_path);      
-    }
+# Run the operation through the given API client and return the response.
+sub run_http_request {
+    my ($self, %args) = @_;
 
-    if(defined $self->out_storage_name){
-        $query_params->{'outStorageName'} = $client->to_query_value($self->out_storage_name);      
-    }
-
-    if(defined $self->region){
-        $query_params->{'region'} = $client->to_query_value($self->region);      
-    }
-
-    if(defined $self->password){
-        $query_params->{'password'} = $client->to_query_value($self->password);      
-    } 
-    my $_body_data;
-
-
-    if (defined $self->spreadsheet) {   
-        $form_params->{basename($self->spreadsheet)} = [$self->spreadsheet ,basename($self->spreadsheet),'application/octet-stream'];
-    }
- 
+    my $client = $args{'client'};
+    my $http_request = $self->create_http_request('client' => $client);
 
     # authentication setting, if any
     my $auth_settings = [qw()];
 
     # make the API Call
-    my $response = $client->call_api($_resource_path, $_method, $query_params, $form_params, $header_params, $_body_data, $auth_settings);
+    my $response = $client->call_api(
+        $http_request->{path},
+        $http_request->{method},
+        $http_request->{query_params},
+        $http_request->{form_params},
+        $http_request->{header_params},
+        $http_request->{body},
+        $auth_settings,
+    );
     return $response;
 }
 
-
-__PACKAGE__->method_documentation({
-     'spreadsheet' => {
-     	datatype => 'string',
-     	base_name => 'Spreadsheet',
-     	description => 'Upload spreadsheet file.',
-     	format => '',
-     	read_only => '',
-     		},
-     'worksheet' => {
-     	datatype => 'string',
-     	base_name => 'worksheet',
-     	description => 'The worksheet name containing the table to unpivot.',
-     	format => '',
-     	read_only => '',
-     		},
-     'index' => {
-     	datatype => 'int',
-     	base_name => 'index',
-     	description => 'The zero-based index of the table (ListObject) to unpivot.',
-     	format => '',
-     	read_only => '',
-     		},
-     'skip_empty_value' => {
-     	datatype => 'string',
-     	base_name => 'skipEmptyValue',
-     	description => 'If true, empty cells are skipped in the output. Default is true.',
-     	format => '',
-     	read_only => '',
-     		},
-     'out_path' => {
-     	datatype => 'string',
-     	base_name => 'outPath',
-     	description => '(Optional) The folder path where the workbook is stored. The default is null.',
-     	format => '',
-     	read_only => '',
-     		},
-     'out_storage_name' => {
-     	datatype => 'string',
-     	base_name => 'outStorageName',
-     	description => 'Output file Storage Name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'region' => {
-     	datatype => 'string',
-     	base_name => 'region',
-     	description => 'Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.',
-     	format => '',
-     	read_only => '',
-     		},
-     'password' => {
-     	datatype => 'string',
-     	base_name => 'password',
-     	description => 'The password for opening spreadsheet file.',
-     	format => '',
-     	read_only => '',
-     		},    
+__PACKAGE__->class_documentation({
+    description => 'Unpivots data from the specified table, converting columns to rows.',
+    class => 'UnpivotTableRequest',
+    required => ['spreadsheet', 'worksheet', 'index'],
 });
 
+__PACKAGE__->method_documentation({
+    'spreadsheet' => {
+        datatype => 'File',
+        base_name => 'Spreadsheet',
+        description => 'Upload spreadsheet file.',
+        format => '',
+        read_only => '',
+    },
+    'worksheet' => {
+        datatype => 'string',
+        base_name => 'worksheet',
+        description => 'The worksheet name containing the table to unpivot.',
+        format => '',
+        read_only => '',
+    },
+    'index' => {
+        datatype => 'int',
+        base_name => 'index',
+        description => 'The zero-based index of the table (ListObject) to unpivot.',
+        format => '',
+        read_only => '',
+    },
+    'skip_empty_value' => {
+        datatype => 'boolean',
+        base_name => 'skipEmptyValue',
+        description => 'If true, empty cells are skipped in the output. Default is true.',
+        format => '',
+        read_only => '',
+    },
+    'out_path' => {
+        datatype => 'string',
+        base_name => 'outPath',
+        description => '(Optional) The folder path where the workbook is stored. The default is null.',
+        format => '',
+        read_only => '',
+    },
+    'out_storage_name' => {
+        datatype => 'string',
+        base_name => 'outStorageName',
+        description => 'Output file Storage Name.',
+        format => '',
+        read_only => '',
+    },
+    'region' => {
+        datatype => 'string',
+        base_name => 'region',
+        description => 'Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.',
+        format => '',
+        read_only => '',
+    },
+    'password' => {
+        datatype => 'string',
+        base_name => 'password',
+        description => 'The password for opening spreadsheet file.',
+        format => '',
+        read_only => '',
+    },
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'spreadsheet' => 'Spreadsheet',
     'worksheet' => 'worksheet',
     'index' => 'index',
@@ -216,10 +249,9 @@ __PACKAGE__->attribute_map( {
     'out_path' => 'outPath',
     'out_storage_name' => 'outStorageName',
     'region' => 'region',
-    'password' => 'password' 
-} );
+    'password' => 'password',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

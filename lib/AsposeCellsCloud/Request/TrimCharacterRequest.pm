@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -29,258 +29,277 @@ require 5.6.0;
 use strict;
 use warnings;
 use utf8;
-use JSON ;
+use JSON;
 use Data::Dumper;
 use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
 use File::Basename;
+use Carp qw(croak);
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
 __PACKAGE__->mk_classdata('attribute_map' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
-
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
-
+    return $self;
+}
 
 # Run Operation Request
-# TrimCharacterRequest.Spreadsheet : Upload spreadsheet file.  ,
-# TrimCharacterRequest.trimContent : Specify the trim content.  ,
-# TrimCharacterRequest.trimLeading : Specify to trim content from the beginning.  ,
-# TrimCharacterRequest.trimTrailing : Specify to trim content from the end.  ,
-# TrimCharacterRequest.trimSpaceBetweenWordTo1 : Remove excess spaces between words within a cell.  ,
-# TrimCharacterRequest.trimNonBreakingSpaces : Remove non-breaking spaces.  ,
-# TrimCharacterRequest.removeExtraLineBreaks : Remove extra line breaks.  ,
-# TrimCharacterRequest.removeAllLineBreaks : Remove all line breaks.  ,
-# TrimCharacterRequest.worksheet : Specify the worksheet of spreadsheet.  ,
-# TrimCharacterRequest.range : Specify the worksheet range of spreadsheet.  ,
-# TrimCharacterRequest.outPath : (Optional) The folder path where the workbook is stored. The default is null.  ,
-# TrimCharacterRequest.outStorageName : Output file Storage Name.  ,
-# TrimCharacterRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.  ,
-# TrimCharacterRequest.password : The password for opening spreadsheet file.   
+# TrimCharacterRequest.Spreadsheet : Upload spreadsheet file.
+# TrimCharacterRequest.trimContent : Specify the trim content.
+# TrimCharacterRequest.trimLeading : Specify to trim content from the beginning.
+# TrimCharacterRequest.trimTrailing : Specify to trim content from the end.
+# TrimCharacterRequest.trimSpaceBetweenWordTo1 : Remove excess spaces between words within a cell.
+# TrimCharacterRequest.trimNonBreakingSpaces : Remove non-breaking spaces.
+# TrimCharacterRequest.removeExtraLineBreaks : Remove extra line breaks.
+# TrimCharacterRequest.removeAllLineBreaks : Remove all line breaks.
+# TrimCharacterRequest.worksheet : Specify the worksheet of spreadsheet.
+# TrimCharacterRequest.range : Specify the worksheet range of spreadsheet.
+# TrimCharacterRequest.outPath : (Optional) The folder path where the workbook is stored. The default is null.
+# TrimCharacterRequest.outStorageName : Output file Storage Name.
+# TrimCharacterRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.
+# TrimCharacterRequest.password : The password for opening spreadsheet file.
 
 {
     my $params = {
-       'client' =>{
+        'client' => {
             data_type => 'ApiClient',
             description => 'API Client.',
             required => '0',
-       }
+        },
     };
-    __PACKAGE__->method_documentation->{ 'trim_character' } = { 
-    	summary => 'The TrimSpreadsheetContent API is designed to process and trim content within a remote spreadsheet. This API allows users to remove extra spaces, line breaks, or other unnecessary characters from the content of selected cells. It is particularly useful for cleaning up data entries and ensuring consistency in spreadsheet formatting',
+    __PACKAGE__->method_documentation->{'trim_character'} = {
+        summary => 'The TrimSpreadsheetContent API is designed to process and trim content within a remote spreadsheet. This API allows users to remove extra spaces, line breaks, or other unnecessary characters from the content of selected cells. It is particularly useful for cleaning up data entries and ensuring consistency in spreadsheet formatting',
         params => $params,
-        returns => 'string',
+        returns => 'File',
     };
 }
 
-sub run_http_request {
+# Build the HTTP request description without performing any I/O.
+# Returns { method, path, query_params, header_params, form_params, body }.
+sub create_http_request {
     my ($self, %args) = @_;
 
     my $client = $args{'client'};
 
+    # verify the required parameter 'spreadsheet' is set
+    unless (defined $self->spreadsheet) {
+        croak("Missing the required parameter 'spreadsheet' when calling trim_character");
+    }
+
     # parse inputs
     my $_resource_path = 'v4.0/cells/content/trim';
-
     my $_method = 'PUT';
     my $query_params = {};
     my $header_params = {};
     my $form_params = {};
-
+    my $_body_data;
 
     my $_header_accept = $client->select_header_accept('application/json');
     if ($_header_accept) {
         $header_params->{'Accept'} = $_header_accept;
     }
     $header_params->{'Content-Type'} = $client->select_header_content_type('multipart/form-data');
- 
-    if(defined $self->trim_content){
-        $query_params->{'trimContent'} = $client->to_query_value($self->trim_content);      
+
+    if (defined $self->trim_content) {
+        $query_params->{'trimContent'} = $client->to_query_value($self->trim_content);
+    }
+    if (defined $self->trim_leading) {
+        $query_params->{'trimLeading'} = $client->to_query_value($self->trim_leading);
+    }
+    if (defined $self->trim_trailing) {
+        $query_params->{'trimTrailing'} = $client->to_query_value($self->trim_trailing);
+    }
+    if (defined $self->trim_space_between_word_to1) {
+        $query_params->{'trimSpaceBetweenWordTo1'} = $client->to_query_value($self->trim_space_between_word_to1);
+    }
+    if (defined $self->trim_non_breaking_spaces) {
+        $query_params->{'trimNonBreakingSpaces'} = $client->to_query_value($self->trim_non_breaking_spaces);
+    }
+    if (defined $self->remove_extra_line_breaks) {
+        $query_params->{'removeExtraLineBreaks'} = $client->to_query_value($self->remove_extra_line_breaks);
+    }
+    if (defined $self->remove_all_line_breaks) {
+        $query_params->{'removeAllLineBreaks'} = $client->to_query_value($self->remove_all_line_breaks);
+    }
+    if (defined $self->worksheet) {
+        $query_params->{'worksheet'} = $client->to_query_value($self->worksheet);
+    }
+    if (defined $self->range) {
+        $query_params->{'range'} = $client->to_query_value($self->range);
+    }
+    if (defined $self->out_path) {
+        $query_params->{'outPath'} = $client->to_query_value($self->out_path);
+    }
+    if (defined $self->out_storage_name) {
+        $query_params->{'outStorageName'} = $client->to_query_value($self->out_storage_name);
+    }
+    if (defined $self->region) {
+        $query_params->{'region'} = $client->to_query_value($self->region);
+    }
+    if (defined $self->password) {
+        $query_params->{'password'} = $client->to_query_value($self->password);
     }
 
-    if(defined $self->trim_leading){
-        $query_params->{'trimLeading'} = $client->to_query_value($self->trim_leading);      
+    if (defined $self->spreadsheet) {
+        $form_params->{basename($self->spreadsheet)} = [$self->spreadsheet, basename($self->spreadsheet), 'application/octet-stream'];
     }
 
-    if(defined $self->trim_trailing){
-        $query_params->{'trimTrailing'} = $client->to_query_value($self->trim_trailing);      
-    }
+    return {
+        method => $_method,
+        path => $_resource_path,
+        query_params => $query_params,
+        header_params => $header_params,
+        form_params => $form_params,
+        body => $_body_data,
+    };
+}
 
-    if(defined $self->trim_space_between_word_to1){
-        $query_params->{'trimSpaceBetweenWordTo1'} = $client->to_query_value($self->trim_space_between_word_to1);      
-    }
+# Run the operation through the given API client and return the response.
+sub run_http_request {
+    my ($self, %args) = @_;
 
-    if(defined $self->trim_non_breaking_spaces){
-        $query_params->{'trimNonBreakingSpaces'} = $client->to_query_value($self->trim_non_breaking_spaces);      
-    }
-
-    if(defined $self->remove_extra_line_breaks){
-        $query_params->{'removeExtraLineBreaks'} = $client->to_query_value($self->remove_extra_line_breaks);      
-    }
-
-    if(defined $self->remove_all_line_breaks){
-        $query_params->{'removeAllLineBreaks'} = $client->to_query_value($self->remove_all_line_breaks);      
-    }
-
-    if(defined $self->worksheet){
-        $query_params->{'worksheet'} = $client->to_query_value($self->worksheet);      
-    }
-
-    if(defined $self->range){
-        $query_params->{'range'} = $client->to_query_value($self->range);      
-    }
-
-    if(defined $self->out_path){
-        $query_params->{'outPath'} = $client->to_query_value($self->out_path);      
-    }
-
-    if(defined $self->out_storage_name){
-        $query_params->{'outStorageName'} = $client->to_query_value($self->out_storage_name);      
-    }
-
-    if(defined $self->region){
-        $query_params->{'region'} = $client->to_query_value($self->region);      
-    }
-
-    if(defined $self->password){
-        $query_params->{'password'} = $client->to_query_value($self->password);      
-    } 
-    my $_body_data;
-
-
-    if (defined $self->spreadsheet) {   
-        $form_params->{basename($self->spreadsheet)} = [$self->spreadsheet ,basename($self->spreadsheet),'application/octet-stream'];
-    }
- 
+    my $client = $args{'client'};
+    my $http_request = $self->create_http_request('client' => $client);
 
     # authentication setting, if any
     my $auth_settings = [qw()];
 
     # make the API Call
-    my $response = $client->call_api($_resource_path, $_method, $query_params, $form_params, $header_params, $_body_data, $auth_settings);
+    my $response = $client->call_api(
+        $http_request->{path},
+        $http_request->{method},
+        $http_request->{query_params},
+        $http_request->{form_params},
+        $http_request->{header_params},
+        $http_request->{body},
+        $auth_settings,
+    );
     return $response;
 }
 
-
-__PACKAGE__->method_documentation({
-     'spreadsheet' => {
-     	datatype => 'string',
-     	base_name => 'Spreadsheet',
-     	description => 'Upload spreadsheet file.',
-     	format => '',
-     	read_only => '',
-     		},
-     'trim_content' => {
-     	datatype => 'string',
-     	base_name => 'trimContent',
-     	description => 'Specify the trim content.',
-     	format => '',
-     	read_only => '',
-     		},
-     'trim_leading' => {
-     	datatype => 'string',
-     	base_name => 'trimLeading',
-     	description => 'Specify to trim content from the beginning.',
-     	format => '',
-     	read_only => '',
-     		},
-     'trim_trailing' => {
-     	datatype => 'string',
-     	base_name => 'trimTrailing',
-     	description => 'Specify to trim content from the end.',
-     	format => '',
-     	read_only => '',
-     		},
-     'trim_space_between_word_to1' => {
-     	datatype => 'string',
-     	base_name => 'trimSpaceBetweenWordTo1',
-     	description => 'Remove excess spaces between words within a cell.',
-     	format => '',
-     	read_only => '',
-     		},
-     'trim_non_breaking_spaces' => {
-     	datatype => 'string',
-     	base_name => 'trimNonBreakingSpaces',
-     	description => 'Remove non-breaking spaces.',
-     	format => '',
-     	read_only => '',
-     		},
-     'remove_extra_line_breaks' => {
-     	datatype => 'string',
-     	base_name => 'removeExtraLineBreaks',
-     	description => 'Remove extra line breaks.',
-     	format => '',
-     	read_only => '',
-     		},
-     'remove_all_line_breaks' => {
-     	datatype => 'string',
-     	base_name => 'removeAllLineBreaks',
-     	description => 'Remove all line breaks.',
-     	format => '',
-     	read_only => '',
-     		},
-     'worksheet' => {
-     	datatype => 'string',
-     	base_name => 'worksheet',
-     	description => 'Specify the worksheet of spreadsheet.',
-     	format => '',
-     	read_only => '',
-     		},
-     'range' => {
-     	datatype => 'string',
-     	base_name => 'range',
-     	description => 'Specify the worksheet range of spreadsheet.',
-     	format => '',
-     	read_only => '',
-     		},
-     'out_path' => {
-     	datatype => 'string',
-     	base_name => 'outPath',
-     	description => '(Optional) The folder path where the workbook is stored. The default is null.',
-     	format => '',
-     	read_only => '',
-     		},
-     'out_storage_name' => {
-     	datatype => 'string',
-     	base_name => 'outStorageName',
-     	description => 'Output file Storage Name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'region' => {
-     	datatype => 'string',
-     	base_name => 'region',
-     	description => 'Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.',
-     	format => '',
-     	read_only => '',
-     		},
-     'password' => {
-     	datatype => 'string',
-     	base_name => 'password',
-     	description => 'The password for opening spreadsheet file.',
-     	format => '',
-     	read_only => '',
-     		},    
+__PACKAGE__->class_documentation({
+    description => 'The TrimSpreadsheetContent API is designed to process and trim content within a remote spreadsheet. This API allows users to remove extra spaces, line breaks, or other unnecessary characters from the content of selected cells. It is particularly useful for cleaning up data entries and ensuring consistency in spreadsheet formatting',
+    class => 'TrimCharacterRequest',
+    required => ['spreadsheet'],
 });
 
+__PACKAGE__->method_documentation({
+    'spreadsheet' => {
+        datatype => 'File',
+        base_name => 'Spreadsheet',
+        description => 'Upload spreadsheet file.',
+        format => '',
+        read_only => '',
+    },
+    'trim_content' => {
+        datatype => 'string',
+        base_name => 'trimContent',
+        description => 'Specify the trim content.',
+        format => '',
+        read_only => '',
+    },
+    'trim_leading' => {
+        datatype => 'boolean',
+        base_name => 'trimLeading',
+        description => 'Specify to trim content from the beginning.',
+        format => '',
+        read_only => '',
+    },
+    'trim_trailing' => {
+        datatype => 'boolean',
+        base_name => 'trimTrailing',
+        description => 'Specify to trim content from the end.',
+        format => '',
+        read_only => '',
+    },
+    'trim_space_between_word_to1' => {
+        datatype => 'boolean',
+        base_name => 'trimSpaceBetweenWordTo1',
+        description => 'Remove excess spaces between words within a cell.',
+        format => '',
+        read_only => '',
+    },
+    'trim_non_breaking_spaces' => {
+        datatype => 'boolean',
+        base_name => 'trimNonBreakingSpaces',
+        description => 'Remove non-breaking spaces.',
+        format => '',
+        read_only => '',
+    },
+    'remove_extra_line_breaks' => {
+        datatype => 'boolean',
+        base_name => 'removeExtraLineBreaks',
+        description => 'Remove extra line breaks.',
+        format => '',
+        read_only => '',
+    },
+    'remove_all_line_breaks' => {
+        datatype => 'boolean',
+        base_name => 'removeAllLineBreaks',
+        description => 'Remove all line breaks.',
+        format => '',
+        read_only => '',
+    },
+    'worksheet' => {
+        datatype => 'string',
+        base_name => 'worksheet',
+        description => 'Specify the worksheet of spreadsheet.',
+        format => '',
+        read_only => '',
+    },
+    'range' => {
+        datatype => 'string',
+        base_name => 'range',
+        description => 'Specify the worksheet range of spreadsheet.',
+        format => '',
+        read_only => '',
+    },
+    'out_path' => {
+        datatype => 'string',
+        base_name => 'outPath',
+        description => '(Optional) The folder path where the workbook is stored. The default is null.',
+        format => '',
+        read_only => '',
+    },
+    'out_storage_name' => {
+        datatype => 'string',
+        base_name => 'outStorageName',
+        description => 'Output file Storage Name.',
+        format => '',
+        read_only => '',
+    },
+    'region' => {
+        datatype => 'string',
+        base_name => 'region',
+        description => 'Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.',
+        format => '',
+        read_only => '',
+    },
+    'password' => {
+        datatype => 'string',
+        base_name => 'password',
+        description => 'The password for opening spreadsheet file.',
+        format => '',
+        read_only => '',
+    },
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'spreadsheet' => 'Spreadsheet',
     'trim_content' => 'trimContent',
     'trim_leading' => 'trimLeading',
@@ -294,10 +313,9 @@ __PACKAGE__->attribute_map( {
     'out_path' => 'outPath',
     'out_storage_name' => 'outStorageName',
     'region' => 'region',
-    'password' => 'password' 
-} );
+    'password' => 'password',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

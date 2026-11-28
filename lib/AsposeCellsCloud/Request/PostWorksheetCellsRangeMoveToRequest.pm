@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -29,188 +29,231 @@ require 5.6.0;
 use strict;
 use warnings;
 use utf8;
-use JSON ;
+use JSON;
 use Data::Dumper;
 use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
 use File::Basename;
+use Carp qw(croak);
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
 __PACKAGE__->mk_classdata('attribute_map' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
-
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
-
+    return $self;
+}
 
 # Run Operation Request
-# PostWorksheetCellsRangeMoveToRequest.name : The file name.  ,
-# PostWorksheetCellsRangeMoveToRequest.sheetName : The worksheet name.  ,
-# PostWorksheetCellsRangeMoveToRequest.range : range in worksheet   ,
-# PostWorksheetCellsRangeMoveToRequest.destRow : The start row of the dest range.  ,
-# PostWorksheetCellsRangeMoveToRequest.destColumn : The start column of the dest range.  ,
-# PostWorksheetCellsRangeMoveToRequest.folder : Original workbook folder.  ,
-# PostWorksheetCellsRangeMoveToRequest.storageName : Storage name.   
+# PostWorksheetCellsRangeMoveToRequest.name : The file name.
+# PostWorksheetCellsRangeMoveToRequest.sheetName : The worksheet name.
+# PostWorksheetCellsRangeMoveToRequest.range : range in worksheet
+# PostWorksheetCellsRangeMoveToRequest.destRow : The start row of the dest range.
+# PostWorksheetCellsRangeMoveToRequest.destColumn : The start column of the dest range.
+# PostWorksheetCellsRangeMoveToRequest.folder : Original workbook folder.
+# PostWorksheetCellsRangeMoveToRequest.storageName : Storage name.
 
 {
     my $params = {
-       'client' =>{
+        'client' => {
             data_type => 'ApiClient',
             description => 'API Client.',
             required => '0',
-       }
+        },
     };
-    __PACKAGE__->method_documentation->{ 'post_worksheet_cells_range_move_to' } = { 
-    	summary => 'Move the current range to the destination range.',
+    __PACKAGE__->method_documentation->{'post_worksheet_cells_range_move_to'} = {
+        summary => 'Move the current range to the destination range.',
         params => $params,
         returns => 'CellsCloudResponse',
     };
 }
 
-sub run_http_request {
+# Build the HTTP request description without performing any I/O.
+# Returns { method, path, query_params, header_params, form_params, body }.
+sub create_http_request {
     my ($self, %args) = @_;
 
     my $client = $args{'client'};
 
+    # verify the required parameter 'name' is set
+    unless (defined $self->name) {
+        croak("Missing the required parameter 'name' when calling post_worksheet_cells_range_move_to");
+    }
+    # verify the required parameter 'sheet_name' is set
+    unless (defined $self->sheet_name) {
+        croak("Missing the required parameter 'sheet_name' when calling post_worksheet_cells_range_move_to");
+    }
+    # verify the required parameter 'range' is set
+    unless (defined $self->range) {
+        croak("Missing the required parameter 'range' when calling post_worksheet_cells_range_move_to");
+    }
+    # verify the required parameter 'dest_row' is set
+    unless (defined $self->dest_row) {
+        croak("Missing the required parameter 'dest_row' when calling post_worksheet_cells_range_move_to");
+    }
+    # verify the required parameter 'dest_column' is set
+    unless (defined $self->dest_column) {
+        croak("Missing the required parameter 'dest_column' when calling post_worksheet_cells_range_move_to");
+    }
+
     # parse inputs
     my $_resource_path = 'v3.0/cells/{name}/worksheets/{sheetName}/ranges/moveto';
-
     my $_method = 'POST';
     my $query_params = {};
     my $header_params = {};
     my $form_params = {};
-
+    my $_body_data;
 
     my $_header_accept = $client->select_header_accept('application/json');
     if ($_header_accept) {
         $header_params->{'Accept'} = $_header_accept;
     }
     $header_params->{'Content-Type'} = $client->select_header_content_type('application/json');
-    if(defined $self->name){
+
+    if (defined $self->name) {
         my $_base_variable = "{" . "name" . "}";
         my $_base_value = $client->to_path_value($self->name);
-        $_resource_path =~ s/$_base_variable/$_base_value/g;        
+        $_resource_path =~ s/\Q$_base_variable\E/$_base_value/g;
     }
-
-    if(defined $self->sheet_name){
+    if (defined $self->sheet_name) {
         my $_base_variable = "{" . "sheetName" . "}";
         my $_base_value = $client->to_path_value($self->sheet_name);
-        $_resource_path =~ s/$_base_variable/$_base_value/g;        
-    } 
-    if(defined $self->dest_row){
-        $query_params->{'destRow'} = $client->to_query_value($self->dest_row);      
+        $_resource_path =~ s/\Q$_base_variable\E/$_base_value/g;
     }
 
-    if(defined $self->dest_column){
-        $query_params->{'destColumn'} = $client->to_query_value($self->dest_column);      
+    if (defined $self->dest_row) {
+        $query_params->{'destRow'} = $client->to_query_value($self->dest_row);
     }
-
-    if(defined $self->folder){
-        $query_params->{'folder'} = $client->to_query_value($self->folder);      
+    if (defined $self->dest_column) {
+        $query_params->{'destColumn'} = $client->to_query_value($self->dest_column);
     }
-
-    if(defined $self->storage_name){
-        $query_params->{'storageName'} = $client->to_query_value($self->storage_name);      
-    } 
-    my $_body_data;
-
+    if (defined $self->folder) {
+        $query_params->{'folder'} = $client->to_query_value($self->folder);
+    }
+    if (defined $self->storage_name) {
+        $query_params->{'storageName'} = $client->to_query_value($self->storage_name);
+    }
 
     # body params
     if (defined $self->range) {
-         $_body_data = JSON->new->convert_blessed->encode( $self->range);
+        $_body_data = JSON->new->convert_blessed->encode($self->range);
     }
 
- 
+    return {
+        method => $_method,
+        path => $_resource_path,
+        query_params => $query_params,
+        header_params => $header_params,
+        form_params => $form_params,
+        body => $_body_data,
+    };
+}
+
+# Run the operation through the given API client and return the response.
+sub run_http_request {
+    my ($self, %args) = @_;
+
+    my $client = $args{'client'};
+    my $http_request = $self->create_http_request('client' => $client);
 
     # authentication setting, if any
     my $auth_settings = [qw()];
 
     # make the API Call
-    my $response = $client->call_api($_resource_path, $_method, $query_params, $form_params, $header_params, $_body_data, $auth_settings);
+    my $response = $client->call_api(
+        $http_request->{path},
+        $http_request->{method},
+        $http_request->{query_params},
+        $http_request->{form_params},
+        $http_request->{header_params},
+        $http_request->{body},
+        $auth_settings,
+    );
     return $response;
 }
 
-
-__PACKAGE__->method_documentation({
-     'name' => {
-     	datatype => 'string',
-     	base_name => 'name',
-     	description => 'The file name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'sheet_name' => {
-     	datatype => 'string',
-     	base_name => 'sheetName',
-     	description => 'The worksheet name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'range' => {
-     	datatype => 'Range',
-     	base_name => 'range',
-     	description => 'range in worksheet ',
-     	format => '',
-     	read_only => '',
-     		},
-     'dest_row' => {
-     	datatype => 'int',
-     	base_name => 'destRow',
-     	description => 'The start row of the dest range.',
-     	format => '',
-     	read_only => '',
-     		},
-     'dest_column' => {
-     	datatype => 'int',
-     	base_name => 'destColumn',
-     	description => 'The start column of the dest range.',
-     	format => '',
-     	read_only => '',
-     		},
-     'folder' => {
-     	datatype => 'string',
-     	base_name => 'folder',
-     	description => 'Original workbook folder.',
-     	format => '',
-     	read_only => '',
-     		},
-     'storage_name' => {
-     	datatype => 'string',
-     	base_name => 'storageName',
-     	description => 'Storage name.',
-     	format => '',
-     	read_only => '',
-     		},    
+__PACKAGE__->class_documentation({
+    description => 'Move the current range to the destination range.',
+    class => 'PostWorksheetCellsRangeMoveToRequest',
+    required => ['name', 'sheet_name', 'range', 'dest_row', 'dest_column'],
 });
 
+__PACKAGE__->method_documentation({
+    'name' => {
+        datatype => 'string',
+        base_name => 'name',
+        description => 'The file name.',
+        format => '',
+        read_only => '',
+    },
+    'sheet_name' => {
+        datatype => 'string',
+        base_name => 'sheetName',
+        description => 'The worksheet name.',
+        format => '',
+        read_only => '',
+    },
+    'range' => {
+        datatype => 'Range',
+        base_name => 'range',
+        description => 'range in worksheet',
+        format => '',
+        read_only => '',
+    },
+    'dest_row' => {
+        datatype => 'int',
+        base_name => 'destRow',
+        description => 'The start row of the dest range.',
+        format => '',
+        read_only => '',
+    },
+    'dest_column' => {
+        datatype => 'int',
+        base_name => 'destColumn',
+        description => 'The start column of the dest range.',
+        format => '',
+        read_only => '',
+    },
+    'folder' => {
+        datatype => 'string',
+        base_name => 'folder',
+        description => 'Original workbook folder.',
+        format => '',
+        read_only => '',
+    },
+    'storage_name' => {
+        datatype => 'string',
+        base_name => 'storageName',
+        description => 'Storage name.',
+        format => '',
+        read_only => '',
+    },
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'name' => 'name',
     'sheet_name' => 'sheetName',
     'range' => 'range',
     'dest_row' => 'destRow',
     'dest_column' => 'destColumn',
     'folder' => 'folder',
-    'storage_name' => 'storageName' 
-} );
+    'storage_name' => 'storageName',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

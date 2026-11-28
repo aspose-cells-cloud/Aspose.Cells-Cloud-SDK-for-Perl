@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -29,202 +29,240 @@ require 5.6.0;
 use strict;
 use warnings;
 use utf8;
-use JSON ;
+use JSON;
 use Data::Dumper;
 use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
 use File::Basename;
+use Carp qw(croak);
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
 __PACKAGE__->mk_classdata('attribute_map' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
-
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
-
+    return $self;
+}
 
 # Run Operation Request
-# SearchContentInRemoteRangeRequest.name : Specify the search workbook file name.  ,
-# SearchContentInRemoteRangeRequest.worksheet : Specify the search worksheet name.  ,
-# SearchContentInRemoteRangeRequest.cellArea : Specify the search cell area (e.g., "A1:C10").  ,
-# SearchContentInRemoteRangeRequest.searchText : Specify the search content.  ,
-# SearchContentInRemoteRangeRequest.ignoringCase : Ignore the text case of the search. Default is true.  ,
-# SearchContentInRemoteRangeRequest.folder : The folder path where the workbook is stored.  ,
-# SearchContentInRemoteRangeRequest.storageName : (Optional) The name of the storage if using custom cloud storage. Use default storage if omitted.  ,
-# SearchContentInRemoteRangeRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.  ,
-# SearchContentInRemoteRangeRequest.password : The password for opening spreadsheet file.   
+# SearchContentInRemoteRangeRequest.name : Specify the search workbook file name.
+# SearchContentInRemoteRangeRequest.worksheet : Specify the search worksheet name.
+# SearchContentInRemoteRangeRequest.cellArea : Specify the search cell area (e.g., "A1:C10").
+# SearchContentInRemoteRangeRequest.searchText : Specify the search content.
+# SearchContentInRemoteRangeRequest.ignoringCase : Ignore the text case of the search. Default is true.
+# SearchContentInRemoteRangeRequest.folder : The folder path where the workbook is stored.
+# SearchContentInRemoteRangeRequest.storageName : (Optional) The name of the storage if using custom cloud storage. Use default storage if omitted.
+# SearchContentInRemoteRangeRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.
+# SearchContentInRemoteRangeRequest.password : The password for opening spreadsheet file.
 
 {
     my $params = {
-       'client' =>{
+        'client' => {
             data_type => 'ApiClient',
             description => 'API Client.',
             required => '0',
-       }
+        },
     };
-    __PACKAGE__->method_documentation->{ 'search_content_in_remote_range' } = { 
-    	summary => 'Search text in the range of remoted spreadsheet.',
+    __PACKAGE__->method_documentation->{'search_content_in_remote_range'} = {
+        summary => 'Search text in the range of remoted spreadsheet.',
         params => $params,
         returns => 'SearchResponse',
     };
 }
 
-sub run_http_request {
+# Build the HTTP request description without performing any I/O.
+# Returns { method, path, query_params, header_params, form_params, body }.
+sub create_http_request {
     my ($self, %args) = @_;
 
     my $client = $args{'client'};
 
+    # verify the required parameter 'name' is set
+    unless (defined $self->name) {
+        croak("Missing the required parameter 'name' when calling search_content_in_remote_range");
+    }
+    # verify the required parameter 'worksheet' is set
+    unless (defined $self->worksheet) {
+        croak("Missing the required parameter 'worksheet' when calling search_content_in_remote_range");
+    }
+    # verify the required parameter 'cell_area' is set
+    unless (defined $self->cell_area) {
+        croak("Missing the required parameter 'cell_area' when calling search_content_in_remote_range");
+    }
+    # verify the required parameter 'search_text' is set
+    unless (defined $self->search_text) {
+        croak("Missing the required parameter 'search_text' when calling search_content_in_remote_range");
+    }
+
     # parse inputs
     my $_resource_path = 'v4.0/cells/{name}/worksheets/{worksheet}/ranges/{cellArea}/search/content';
-
     my $_method = 'GET';
     my $query_params = {};
     my $header_params = {};
     my $form_params = {};
-
+    my $_body_data;
 
     my $_header_accept = $client->select_header_accept('application/json');
     if ($_header_accept) {
         $header_params->{'Accept'} = $_header_accept;
     }
     $header_params->{'Content-Type'} = $client->select_header_content_type('application/json');
-    if(defined $self->name){
+
+    if (defined $self->name) {
         my $_base_variable = "{" . "name" . "}";
         my $_base_value = $client->to_path_value($self->name);
-        $_resource_path =~ s/$_base_variable/$_base_value/g;        
+        $_resource_path =~ s/\Q$_base_variable\E/$_base_value/g;
     }
-
-    if(defined $self->worksheet){
+    if (defined $self->worksheet) {
         my $_base_variable = "{" . "worksheet" . "}";
         my $_base_value = $client->to_path_value($self->worksheet);
-        $_resource_path =~ s/$_base_variable/$_base_value/g;        
+        $_resource_path =~ s/\Q$_base_variable\E/$_base_value/g;
     }
-
-    if(defined $self->cell_area){
+    if (defined $self->cell_area) {
         my $_base_variable = "{" . "cellArea" . "}";
         my $_base_value = $client->to_path_value($self->cell_area);
-        $_resource_path =~ s/$_base_variable/$_base_value/g;        
-    } 
-    if(defined $self->search_text){
-        $query_params->{'searchText'} = $client->to_query_value($self->search_text);      
+        $_resource_path =~ s/\Q$_base_variable\E/$_base_value/g;
     }
 
-    if(defined $self->ignoring_case){
-        $query_params->{'ignoringCase'} = $client->to_query_value($self->ignoring_case);      
+    if (defined $self->search_text) {
+        $query_params->{'searchText'} = $client->to_query_value($self->search_text);
+    }
+    if (defined $self->ignoring_case) {
+        $query_params->{'ignoringCase'} = $client->to_query_value($self->ignoring_case);
+    }
+    if (defined $self->folder) {
+        $query_params->{'folder'} = $client->to_query_value($self->folder);
+    }
+    if (defined $self->storage_name) {
+        $query_params->{'storageName'} = $client->to_query_value($self->storage_name);
+    }
+    if (defined $self->region) {
+        $query_params->{'region'} = $client->to_query_value($self->region);
+    }
+    if (defined $self->password) {
+        $query_params->{'password'} = $client->to_query_value($self->password);
     }
 
-    if(defined $self->folder){
-        $query_params->{'folder'} = $client->to_query_value($self->folder);      
-    }
+    return {
+        method => $_method,
+        path => $_resource_path,
+        query_params => $query_params,
+        header_params => $header_params,
+        form_params => $form_params,
+        body => $_body_data,
+    };
+}
 
-    if(defined $self->storage_name){
-        $query_params->{'storageName'} = $client->to_query_value($self->storage_name);      
-    }
+# Run the operation through the given API client and return the response.
+sub run_http_request {
+    my ($self, %args) = @_;
 
-    if(defined $self->region){
-        $query_params->{'region'} = $client->to_query_value($self->region);      
-    }
-
-    if(defined $self->password){
-        $query_params->{'password'} = $client->to_query_value($self->password);      
-    } 
-    my $_body_data;
-
- 
+    my $client = $args{'client'};
+    my $http_request = $self->create_http_request('client' => $client);
 
     # authentication setting, if any
     my $auth_settings = [qw()];
 
     # make the API Call
-    my $response = $client->call_api($_resource_path, $_method, $query_params, $form_params, $header_params, $_body_data, $auth_settings);
+    my $response = $client->call_api(
+        $http_request->{path},
+        $http_request->{method},
+        $http_request->{query_params},
+        $http_request->{form_params},
+        $http_request->{header_params},
+        $http_request->{body},
+        $auth_settings,
+    );
     return $response;
 }
 
-
-__PACKAGE__->method_documentation({
-     'name' => {
-     	datatype => 'string',
-     	base_name => 'name',
-     	description => 'Specify the search workbook file name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'worksheet' => {
-     	datatype => 'string',
-     	base_name => 'worksheet',
-     	description => 'Specify the search worksheet name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'cell_area' => {
-     	datatype => 'string',
-     	base_name => 'cellArea',
-     	description => 'Specify the search cell area (e.g., "A1:C10").',
-     	format => '',
-     	read_only => '',
-     		},
-     'search_text' => {
-     	datatype => 'string',
-     	base_name => 'searchText',
-     	description => 'Specify the search content.',
-     	format => '',
-     	read_only => '',
-     		},
-     'ignoring_case' => {
-     	datatype => 'string',
-     	base_name => 'ignoringCase',
-     	description => 'Ignore the text case of the search. Default is true.',
-     	format => '',
-     	read_only => '',
-     		},
-     'folder' => {
-     	datatype => 'string',
-     	base_name => 'folder',
-     	description => 'The folder path where the workbook is stored.',
-     	format => '',
-     	read_only => '',
-     		},
-     'storage_name' => {
-     	datatype => 'string',
-     	base_name => 'storageName',
-     	description => '(Optional) The name of the storage if using custom cloud storage. Use default storage if omitted.',
-     	format => '',
-     	read_only => '',
-     		},
-     'region' => {
-     	datatype => 'string',
-     	base_name => 'region',
-     	description => 'Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.',
-     	format => '',
-     	read_only => '',
-     		},
-     'password' => {
-     	datatype => 'string',
-     	base_name => 'password',
-     	description => 'The password for opening spreadsheet file.',
-     	format => '',
-     	read_only => '',
-     		},    
+__PACKAGE__->class_documentation({
+    description => 'Search text in the range of remoted spreadsheet.',
+    class => 'SearchContentInRemoteRangeRequest',
+    required => ['name', 'worksheet', 'cell_area', 'search_text'],
 });
 
+__PACKAGE__->method_documentation({
+    'name' => {
+        datatype => 'string',
+        base_name => 'name',
+        description => 'Specify the search workbook file name.',
+        format => '',
+        read_only => '',
+    },
+    'worksheet' => {
+        datatype => 'string',
+        base_name => 'worksheet',
+        description => 'Specify the search worksheet name.',
+        format => '',
+        read_only => '',
+    },
+    'cell_area' => {
+        datatype => 'string',
+        base_name => 'cellArea',
+        description => 'Specify the search cell area (e.g., "A1:C10").',
+        format => '',
+        read_only => '',
+    },
+    'search_text' => {
+        datatype => 'string',
+        base_name => 'searchText',
+        description => 'Specify the search content.',
+        format => '',
+        read_only => '',
+    },
+    'ignoring_case' => {
+        datatype => 'boolean',
+        base_name => 'ignoringCase',
+        description => 'Ignore the text case of the search. Default is true.',
+        format => '',
+        read_only => '',
+    },
+    'folder' => {
+        datatype => 'string',
+        base_name => 'folder',
+        description => 'The folder path where the workbook is stored.',
+        format => '',
+        read_only => '',
+    },
+    'storage_name' => {
+        datatype => 'string',
+        base_name => 'storageName',
+        description => '(Optional) The name of the storage if using custom cloud storage. Use default storage if omitted.',
+        format => '',
+        read_only => '',
+    },
+    'region' => {
+        datatype => 'string',
+        base_name => 'region',
+        description => 'Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.',
+        format => '',
+        read_only => '',
+    },
+    'password' => {
+        datatype => 'string',
+        base_name => 'password',
+        description => 'The password for opening spreadsheet file.',
+        format => '',
+        read_only => '',
+    },
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'name' => 'name',
     'worksheet' => 'worksheet',
     'cell_area' => 'cellArea',
@@ -233,10 +271,9 @@ __PACKAGE__->attribute_map( {
     'folder' => 'folder',
     'storage_name' => 'storageName',
     'region' => 'region',
-    'password' => 'password' 
-} );
+    'password' => 'password',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

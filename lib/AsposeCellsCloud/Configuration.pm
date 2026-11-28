@@ -25,8 +25,6 @@ SOFTWARE.
 
 package AsposeCellsCloud::Configuration;
 
-our $VERSION = '26.10.6';
-
 use strict;
 use warnings;
 use utf8;
@@ -34,7 +32,7 @@ use utf8;
 use Log::Any qw($log);
 use Carp;
 
-use constant VERSION => '26.10.6';
+use constant VERSION => '26.11.0';
 
 =head1 Name
 
@@ -113,7 +111,7 @@ sub new {
 
 	# class/static variables
 	$p{http_timeout} //= 180;
-	$p{http_user_agent} //= 'Apose.Cells.Cloud.SDK/26.10.6/perl';
+	$p{http_user_agent} //= 'Apose.Cells.Cloud.SDK/26.11.0/perl';
 
 	# authentication setting
 	$p{api_key} //= {};

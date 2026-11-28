@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -35,42 +35,41 @@ use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
-use AsposeCellsCloud::Object::Color;
-use AsposeCellsCloud::Object::GradientFill;
-use AsposeCellsCloud::Object::Line;
-use AsposeCellsCloud::Object::Link; 
-
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
-
-
 __PACKAGE__->mk_classdata('attribute_map' => {});
 __PACKAGE__->mk_classdata('swagger_types' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
+# primitive swagger types are passed through as-is
+my %PRIMITIVE_TYPES = map { $_ => 1 } (
+    'int', 'double', 'float', 'number', 'string', 'boolean', 'bool',
+    'object', 'File', 'map[string,object]',
+);
+
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
+    return $self;
+}
 
 # return perl hash
 sub to_hash {
-    return decode_json(JSON->new->convert_blessed->encode( shift ));
+    return decode_json(JSON->new->convert_blessed->encode(shift));
 }
 
 # used by JSON for serialization
-sub TO_JSON { 
+sub TO_JSON {
     my $self = shift;
     my $_data = {};
     foreach my $_key (keys %{$self->attribute_map}) {
@@ -85,236 +84,240 @@ sub TO_JSON {
 sub from_hash {
     my ($self, $hash) = @_;
 
+    return $self unless defined $hash && ref $hash eq 'HASH';
+
     # loop through attributes and use swagger_types to deserialize the data
-    while ( my ($_key, $_type) = each %{$self->swagger_types} ) {
-    	my $_json_attribute = $self->attribute_map->{$_key}; 
-        if ($_type =~ /^array\[/i) { # array
-            my $_subclass = substr($_type, 6, -1);
-            my @_array = ();
-            foreach my $_element (@{$hash->{$_json_attribute}}) {
-                push @_array, $self->_deserialize($_subclass, $_element);
-            }
-            $self->{$_key} = \@_array;
-        } elsif (exists $hash->{$_json_attribute}) { #hash(model), primitive, datetime
+    while (my ($_key, $_type) = each %{$self->swagger_types}) {
+        my $_json_attribute = $self->attribute_map->{$_key};
+        if (exists $hash->{$_json_attribute}) {
             $self->{$_key} = $self->_deserialize($_type, $hash->{$_json_attribute});
         } else {
-        	$log->debugf("Warning: %s (%s) does not exist in input hash\n", $_key, $_json_attribute);
+            $log->debugf("Warning: %s (%s) does not exist in input hash\n", $_key, $_json_attribute);
         }
     }
 
     return $self;
 }
 
-# deserialize non-array data
+# deserialize data by swagger type (arrays recurse into their element type)
 sub _deserialize {
     my ($self, $type, $data) = @_;
-    $log->debugf("deserializing %s with %s",Dumper($data), $type);
+    $log->debugf("deserializing %s with %s", $type, Dumper($data));
 
-    if ($type eq 'DateTime') {
+    return $data unless defined $data;
+
+    if ($type =~ /^ARRAY\[(.+)\]$/i) { # array
+        my $_subclass = $1;
+        return $data unless ref $data eq 'ARRAY';
+        my @_array = ();
+        foreach my $_element (@$data) {
+            push @_array, $self->_deserialize($_subclass, $_element);
+        }
+        return \@_array;
+    } elsif ($type eq 'DateTime') {
         return DateTime->from_epoch(epoch => str2time($data));
-    } elsif ( grep( /^$type$/, ('int', 'double', 'string', 'boolean'))) {
+    } elsif ($PRIMITIVE_TYPES{$type}) {
         return $data;
-    } else { # hash(model)
-        my $_instance = eval "AsposeCellsCloud::Object::$type->new()";
+    } else { # model
+        return $data unless ref $data eq 'HASH';
+        my $_instance = use_module("AsposeCellsCloud::Object::$type")->new();
         return $_instance->from_hash($data);
     }
 }
 
-
 __PACKAGE__->class_documentation({description => 'Represents error bar of data series.',
                                   class => 'ErrorBar',
-                                  required => [], # TODO
+                                  required => [],
 }                                 );
 
-
 __PACKAGE__->method_documentation({
-     'link' => {
-     	datatype => 'Link',
-     	base_name => 'Link',
-     	description => 'A property named "Link" of type "Link" that can be accessed and modified.',
-     	format => '',
-     	read_only => '',
-     		},
-     'amount' => {
-     	datatype => 'double',
-     	base_name => 'Amount',
-     	description => 'Represents amount of error bar.                         The amount must be greater than or equal to zero.',
-     	format => '',
-     	read_only => '',
-     		},
-     'display_type' => {
-     	datatype => 'string',
-     	base_name => 'DisplayType',
-     	description => 'Represents error bar display type.',
-     	format => '',
-     	read_only => '',
-     		},
-     'minus_value' => {
-     	datatype => 'string',
-     	base_name => 'MinusValue',
-     	description => 'Represents negative error amount when error bar type is Custom.',
-     	format => '',
-     	read_only => '',
-     		},
-     'plus_value' => {
-     	datatype => 'string',
-     	base_name => 'PlusValue',
-     	description => 'Represents positive error amount when error bar type is Custom.',
-     	format => '',
-     	read_only => '',
-     		},
-     'show_marker_t_top' => {
-     	datatype => 'boolean',
-     	base_name => 'ShowMarkerTTop',
-     	description => 'Indicates if formatting error bars with a T-top.',
-     	format => '',
-     	read_only => '',
-     		},
-     'type' => {
-     	datatype => 'string',
-     	base_name => 'Type',
-     	description => 'Represents error bar amount type.',
-     	format => '',
-     	read_only => '',
-     		},
-     'begin_arrow_length' => {
-     	datatype => 'string',
-     	base_name => 'BeginArrowLength',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'begin_arrow_width' => {
-     	datatype => 'string',
-     	base_name => 'BeginArrowWidth',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'begin_type' => {
-     	datatype => 'string',
-     	base_name => 'BeginType',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'cap_type' => {
-     	datatype => 'string',
-     	base_name => 'CapType',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'color' => {
-     	datatype => 'Color',
-     	base_name => 'Color',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'compound_type' => {
-     	datatype => 'string',
-     	base_name => 'CompoundType',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'dash_type' => {
-     	datatype => 'string',
-     	base_name => 'DashType',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'end_arrow_length' => {
-     	datatype => 'string',
-     	base_name => 'EndArrowLength',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'end_arrow_width' => {
-     	datatype => 'string',
-     	base_name => 'EndArrowWidth',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'end_type' => {
-     	datatype => 'string',
-     	base_name => 'EndType',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'gradient_fill' => {
-     	datatype => 'GradientFill',
-     	base_name => 'GradientFill',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_auto' => {
-     	datatype => 'boolean',
-     	base_name => 'IsAuto',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_automatic_color' => {
-     	datatype => 'boolean',
-     	base_name => 'IsAutomaticColor',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_visible' => {
-     	datatype => 'boolean',
-     	base_name => 'IsVisible',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'join_type' => {
-     	datatype => 'string',
-     	base_name => 'JoinType',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'style' => {
-     	datatype => 'string',
-     	base_name => 'Style',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'transparency' => {
-     	datatype => 'double',
-     	base_name => 'Transparency',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'weight' => {
-     	datatype => 'string',
-     	base_name => 'Weight',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'weight_pt' => {
-     	datatype => 'double',
-     	base_name => 'WeightPt',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},    
+    'link' => {
+        datatype => 'Link',
+        base_name => 'Link',
+        description => 'A property named "Link" of type "Link" that can be accessed and modified.',
+        format => '',
+        read_only => '',
+    },
+    'amount' => {
+        datatype => 'number',
+        base_name => 'Amount',
+        description => 'Represents amount of error bar. The amount must be greater than or equal to zero.',
+        format => '',
+        read_only => '',
+    },
+    'display_type' => {
+        datatype => 'string',
+        base_name => 'DisplayType',
+        description => 'Represents error bar display type.',
+        format => '',
+        read_only => '',
+    },
+    'minus_value' => {
+        datatype => 'string',
+        base_name => 'MinusValue',
+        description => 'Represents negative error amount when error bar type is Custom.',
+        format => '',
+        read_only => '',
+    },
+    'plus_value' => {
+        datatype => 'string',
+        base_name => 'PlusValue',
+        description => 'Represents positive error amount when error bar type is Custom.',
+        format => '',
+        read_only => '',
+    },
+    'show_marker_t_top' => {
+        datatype => 'boolean',
+        base_name => 'ShowMarkerTTop',
+        description => 'Indicates if formatting error bars with a T-top.',
+        format => '',
+        read_only => '',
+    },
+    'type' => {
+        datatype => 'string',
+        base_name => 'Type',
+        description => 'Represents error bar amount type.',
+        format => '',
+        read_only => '',
+    },
+    'begin_arrow_length' => {
+        datatype => 'string',
+        base_name => 'BeginArrowLength',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'begin_arrow_width' => {
+        datatype => 'string',
+        base_name => 'BeginArrowWidth',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'begin_type' => {
+        datatype => 'string',
+        base_name => 'BeginType',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'cap_type' => {
+        datatype => 'string',
+        base_name => 'CapType',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'color' => {
+        datatype => 'Color',
+        base_name => 'Color',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'compound_type' => {
+        datatype => 'string',
+        base_name => 'CompoundType',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'dash_type' => {
+        datatype => 'string',
+        base_name => 'DashType',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'end_arrow_length' => {
+        datatype => 'string',
+        base_name => 'EndArrowLength',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'end_arrow_width' => {
+        datatype => 'string',
+        base_name => 'EndArrowWidth',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'end_type' => {
+        datatype => 'string',
+        base_name => 'EndType',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'gradient_fill' => {
+        datatype => 'GradientFill',
+        base_name => 'GradientFill',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_auto' => {
+        datatype => 'boolean',
+        base_name => 'IsAuto',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_automatic_color' => {
+        datatype => 'boolean',
+        base_name => 'IsAutomaticColor',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_visible' => {
+        datatype => 'boolean',
+        base_name => 'IsVisible',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'join_type' => {
+        datatype => 'string',
+        base_name => 'JoinType',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'style' => {
+        datatype => 'string',
+        base_name => 'Style',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'transparency' => {
+        datatype => 'number',
+        base_name => 'Transparency',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'weight' => {
+        datatype => 'string',
+        base_name => 'Weight',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'weight_pt' => {
+        datatype => 'number',
+        base_name => 'WeightPt',
+        description => '',
+        format => '',
+        read_only => '',
+    },
 });
 
-__PACKAGE__->swagger_types( {
+__PACKAGE__->swagger_types({
     'link' => 'Link',
-    'amount' => 'double',
+    'amount' => 'number',
     'display_type' => 'string',
     'minus_value' => 'string',
     'plus_value' => 'string',
@@ -336,12 +339,12 @@ __PACKAGE__->swagger_types( {
     'is_visible' => 'boolean',
     'join_type' => 'string',
     'style' => 'string',
-    'transparency' => 'double',
+    'transparency' => 'number',
     'weight' => 'string',
-    'weight_pt' => 'double' 
-} );
+    'weight_pt' => 'number',
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'link' => 'Link',
     'amount' => 'Amount',
     'display_type' => 'DisplayType',
@@ -367,10 +370,9 @@ __PACKAGE__->attribute_map( {
     'style' => 'Style',
     'transparency' => 'Transparency',
     'weight' => 'Weight',
-    'weight_pt' => 'WeightPt' 
-} );
+    'weight_pt' => 'WeightPt',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

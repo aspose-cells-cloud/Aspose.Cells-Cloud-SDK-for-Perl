@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -29,212 +29,241 @@ require 5.6.0;
 use strict;
 use warnings;
 use utf8;
-use JSON ;
+use JSON;
 use Data::Dumper;
 use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
 use File::Basename;
+use Carp qw(croak);
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
 __PACKAGE__->mk_classdata('attribute_map' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
-
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
-
+    return $self;
+}
 
 # Run Operation Request
-# PutWorksheetOleObjectRequest.name : The file name.  ,
-# PutWorksheetOleObjectRequest.sheetName : The worsheet name.  ,
-# PutWorksheetOleObjectRequest.upperLeftRow : Upper left row index  ,
-# PutWorksheetOleObjectRequest.upperLeftColumn : Upper left column index  ,
-# PutWorksheetOleObjectRequest.height : Height of oleObject, in unit of pixel  ,
-# PutWorksheetOleObjectRequest.width : Width of oleObject, in unit of pixel  ,
-# PutWorksheetOleObjectRequest.oleFile : OLE filename path(full file name).  ,
-# PutWorksheetOleObjectRequest.imageFile : Image filename path(full file name).  ,
-# PutWorksheetOleObjectRequest.folder : The folder where the file is situated.  ,
-# PutWorksheetOleObjectRequest.storageName : The storage name where the file is situated.   
+# PutWorksheetOleObjectRequest.name : The file name.
+# PutWorksheetOleObjectRequest.sheetName : The worsheet name.
+# PutWorksheetOleObjectRequest.upperLeftRow : Upper left row index
+# PutWorksheetOleObjectRequest.upperLeftColumn : Upper left column index
+# PutWorksheetOleObjectRequest.height : Height of oleObject, in unit of pixel
+# PutWorksheetOleObjectRequest.width : Width of oleObject, in unit of pixel
+# PutWorksheetOleObjectRequest.oleFile : OLE filename path(full file name).
+# PutWorksheetOleObjectRequest.imageFile : Image filename path(full file name).
+# PutWorksheetOleObjectRequest.folder : The folder where the file is situated.
+# PutWorksheetOleObjectRequest.storageName : The storage name where the file is situated.
 
 {
     my $params = {
-       'client' =>{
+        'client' => {
             data_type => 'ApiClient',
             description => 'API Client.',
             required => '0',
-       }
+        },
     };
-    __PACKAGE__->method_documentation->{ 'put_worksheet_ole_object' } = { 
-    	summary => 'Add an OLE object in the worksheet.',
+    __PACKAGE__->method_documentation->{'put_worksheet_ole_object'} = {
+        summary => 'Add an OLE object in the worksheet.',
         params => $params,
         returns => 'CellsCloudResponse',
     };
 }
 
-sub run_http_request {
+# Build the HTTP request description without performing any I/O.
+# Returns { method, path, query_params, header_params, form_params, body }.
+sub create_http_request {
     my ($self, %args) = @_;
 
     my $client = $args{'client'};
 
+    # verify the required parameter 'name' is set
+    unless (defined $self->name) {
+        croak("Missing the required parameter 'name' when calling put_worksheet_ole_object");
+    }
+    # verify the required parameter 'sheet_name' is set
+    unless (defined $self->sheet_name) {
+        croak("Missing the required parameter 'sheet_name' when calling put_worksheet_ole_object");
+    }
+
     # parse inputs
     my $_resource_path = 'v3.0/cells/{name}/worksheets/{sheetName}/oleobjects';
-
     my $_method = 'PUT';
     my $query_params = {};
     my $header_params = {};
     my $form_params = {};
-
+    my $_body_data;
 
     my $_header_accept = $client->select_header_accept('application/json');
     if ($_header_accept) {
         $header_params->{'Accept'} = $_header_accept;
     }
     $header_params->{'Content-Type'} = $client->select_header_content_type('application/json');
-    if(defined $self->name){
+
+    if (defined $self->name) {
         my $_base_variable = "{" . "name" . "}";
         my $_base_value = $client->to_path_value($self->name);
-        $_resource_path =~ s/$_base_variable/$_base_value/g;        
+        $_resource_path =~ s/\Q$_base_variable\E/$_base_value/g;
     }
-
-    if(defined $self->sheet_name){
+    if (defined $self->sheet_name) {
         my $_base_variable = "{" . "sheetName" . "}";
         my $_base_value = $client->to_path_value($self->sheet_name);
-        $_resource_path =~ s/$_base_variable/$_base_value/g;        
-    } 
-    if(defined $self->upper_left_row){
-        $query_params->{'upperLeftRow'} = $client->to_query_value($self->upper_left_row);      
+        $_resource_path =~ s/\Q$_base_variable\E/$_base_value/g;
     }
 
-    if(defined $self->upper_left_column){
-        $query_params->{'upperLeftColumn'} = $client->to_query_value($self->upper_left_column);      
+    if (defined $self->upper_left_row) {
+        $query_params->{'upperLeftRow'} = $client->to_query_value($self->upper_left_row);
+    }
+    if (defined $self->upper_left_column) {
+        $query_params->{'upperLeftColumn'} = $client->to_query_value($self->upper_left_column);
+    }
+    if (defined $self->height) {
+        $query_params->{'height'} = $client->to_query_value($self->height);
+    }
+    if (defined $self->width) {
+        $query_params->{'width'} = $client->to_query_value($self->width);
+    }
+    if (defined $self->ole_file) {
+        $query_params->{'oleFile'} = $client->to_query_value($self->ole_file);
+    }
+    if (defined $self->image_file) {
+        $query_params->{'imageFile'} = $client->to_query_value($self->image_file);
+    }
+    if (defined $self->folder) {
+        $query_params->{'folder'} = $client->to_query_value($self->folder);
+    }
+    if (defined $self->storage_name) {
+        $query_params->{'storageName'} = $client->to_query_value($self->storage_name);
     }
 
-    if(defined $self->height){
-        $query_params->{'height'} = $client->to_query_value($self->height);      
-    }
+    return {
+        method => $_method,
+        path => $_resource_path,
+        query_params => $query_params,
+        header_params => $header_params,
+        form_params => $form_params,
+        body => $_body_data,
+    };
+}
 
-    if(defined $self->width){
-        $query_params->{'width'} = $client->to_query_value($self->width);      
-    }
+# Run the operation through the given API client and return the response.
+sub run_http_request {
+    my ($self, %args) = @_;
 
-    if(defined $self->ole_file){
-        $query_params->{'oleFile'} = $client->to_query_value($self->ole_file);      
-    }
-
-    if(defined $self->image_file){
-        $query_params->{'imageFile'} = $client->to_query_value($self->image_file);      
-    }
-
-    if(defined $self->folder){
-        $query_params->{'folder'} = $client->to_query_value($self->folder);      
-    }
-
-    if(defined $self->storage_name){
-        $query_params->{'storageName'} = $client->to_query_value($self->storage_name);      
-    } 
-    my $_body_data;
-
- 
+    my $client = $args{'client'};
+    my $http_request = $self->create_http_request('client' => $client);
 
     # authentication setting, if any
     my $auth_settings = [qw()];
 
     # make the API Call
-    my $response = $client->call_api($_resource_path, $_method, $query_params, $form_params, $header_params, $_body_data, $auth_settings);
+    my $response = $client->call_api(
+        $http_request->{path},
+        $http_request->{method},
+        $http_request->{query_params},
+        $http_request->{form_params},
+        $http_request->{header_params},
+        $http_request->{body},
+        $auth_settings,
+    );
     return $response;
 }
 
-
-__PACKAGE__->method_documentation({
-     'name' => {
-     	datatype => 'string',
-     	base_name => 'name',
-     	description => 'The file name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'sheet_name' => {
-     	datatype => 'string',
-     	base_name => 'sheetName',
-     	description => 'The worsheet name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'upper_left_row' => {
-     	datatype => 'int',
-     	base_name => 'upperLeftRow',
-     	description => 'Upper left row index',
-     	format => '',
-     	read_only => '',
-     		},
-     'upper_left_column' => {
-     	datatype => 'int',
-     	base_name => 'upperLeftColumn',
-     	description => 'Upper left column index',
-     	format => '',
-     	read_only => '',
-     		},
-     'height' => {
-     	datatype => 'int',
-     	base_name => 'height',
-     	description => 'Height of oleObject, in unit of pixel',
-     	format => '',
-     	read_only => '',
-     		},
-     'width' => {
-     	datatype => 'int',
-     	base_name => 'width',
-     	description => 'Width of oleObject, in unit of pixel',
-     	format => '',
-     	read_only => '',
-     		},
-     'ole_file' => {
-     	datatype => 'string',
-     	base_name => 'oleFile',
-     	description => 'OLE filename path(full file name).',
-     	format => '',
-     	read_only => '',
-     		},
-     'image_file' => {
-     	datatype => 'string',
-     	base_name => 'imageFile',
-     	description => 'Image filename path(full file name).',
-     	format => '',
-     	read_only => '',
-     		},
-     'folder' => {
-     	datatype => 'string',
-     	base_name => 'folder',
-     	description => 'The folder where the file is situated.',
-     	format => '',
-     	read_only => '',
-     		},
-     'storage_name' => {
-     	datatype => 'string',
-     	base_name => 'storageName',
-     	description => 'The storage name where the file is situated.',
-     	format => '',
-     	read_only => '',
-     		},    
+__PACKAGE__->class_documentation({
+    description => 'Add an OLE object in the worksheet.',
+    class => 'PutWorksheetOleObjectRequest',
+    required => ['name', 'sheet_name'],
 });
 
+__PACKAGE__->method_documentation({
+    'name' => {
+        datatype => 'string',
+        base_name => 'name',
+        description => 'The file name.',
+        format => '',
+        read_only => '',
+    },
+    'sheet_name' => {
+        datatype => 'string',
+        base_name => 'sheetName',
+        description => 'The worsheet name.',
+        format => '',
+        read_only => '',
+    },
+    'upper_left_row' => {
+        datatype => 'int',
+        base_name => 'upperLeftRow',
+        description => 'Upper left row index',
+        format => '',
+        read_only => '',
+    },
+    'upper_left_column' => {
+        datatype => 'int',
+        base_name => 'upperLeftColumn',
+        description => 'Upper left column index',
+        format => '',
+        read_only => '',
+    },
+    'height' => {
+        datatype => 'int',
+        base_name => 'height',
+        description => 'Height of oleObject, in unit of pixel',
+        format => '',
+        read_only => '',
+    },
+    'width' => {
+        datatype => 'int',
+        base_name => 'width',
+        description => 'Width of oleObject, in unit of pixel',
+        format => '',
+        read_only => '',
+    },
+    'ole_file' => {
+        datatype => 'string',
+        base_name => 'oleFile',
+        description => 'OLE filename path(full file name).',
+        format => '',
+        read_only => '',
+    },
+    'image_file' => {
+        datatype => 'string',
+        base_name => 'imageFile',
+        description => 'Image filename path(full file name).',
+        format => '',
+        read_only => '',
+    },
+    'folder' => {
+        datatype => 'string',
+        base_name => 'folder',
+        description => 'The folder where the file is situated.',
+        format => '',
+        read_only => '',
+    },
+    'storage_name' => {
+        datatype => 'string',
+        base_name => 'storageName',
+        description => 'The storage name where the file is situated.',
+        format => '',
+        read_only => '',
+    },
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'name' => 'name',
     'sheet_name' => 'sheetName',
     'upper_left_row' => 'upperLeftRow',
@@ -244,10 +273,9 @@ __PACKAGE__->attribute_map( {
     'ole_file' => 'oleFile',
     'image_file' => 'imageFile',
     'folder' => 'folder',
-    'storage_name' => 'storageName' 
-} );
+    'storage_name' => 'storageName',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

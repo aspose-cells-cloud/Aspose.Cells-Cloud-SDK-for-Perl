@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -29,121 +29,150 @@ require 5.6.0;
 use strict;
 use warnings;
 use utf8;
-use JSON ;
+use JSON;
 use Data::Dumper;
 use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
 use File::Basename;
+use Carp qw(croak);
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
 __PACKAGE__->mk_classdata('attribute_map' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
-
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
-
+    return $self;
+}
 
 # Run Operation Request
-# PostConvertWorkbookRequest.convertWorkbookOptions :   ,
-# PostConvertWorkbookRequest.FontsLocation : Use Custom fonts.   
+# PostConvertWorkbookRequest.convertWorkbookOptions : 
+# PostConvertWorkbookRequest.FontsLocation : Use Custom fonts.
 
 {
     my $params = {
-       'client' =>{
+        'client' => {
             data_type => 'ApiClient',
             description => 'API Client.',
             required => '0',
-       }
+        },
     };
-    __PACKAGE__->method_documentation->{ 'post_convert_workbook' } = { 
-    	summary => '',
+    __PACKAGE__->method_documentation->{'post_convert_workbook'} = {
+        summary => '',
         params => $params,
         returns => 'FileInfo',
     };
 }
 
-sub run_http_request {
+# Build the HTTP request description without performing any I/O.
+# Returns { method, path, query_params, header_params, form_params, body }.
+sub create_http_request {
     my ($self, %args) = @_;
 
     my $client = $args{'client'};
 
+    # verify the required parameter 'convert_workbook_options' is set
+    unless (defined $self->convert_workbook_options) {
+        croak("Missing the required parameter 'convert_workbook_options' when calling post_convert_workbook");
+    }
+
     # parse inputs
     my $_resource_path = 'v3.0/cells/convertWorkbook';
-
     my $_method = 'POST';
     my $query_params = {};
     my $header_params = {};
     my $form_params = {};
-
+    my $_body_data;
 
     my $_header_accept = $client->select_header_accept('application/json');
     if ($_header_accept) {
         $header_params->{'Accept'} = $_header_accept;
     }
     $header_params->{'Content-Type'} = $client->select_header_content_type('application/json');
- 
-    if(defined $self->fonts_location){
-        $query_params->{'FontsLocation'} = $client->to_query_value($self->fonts_location);      
-    } 
-    my $_body_data;
 
+    if (defined $self->fonts_location) {
+        $query_params->{'FontsLocation'} = $client->to_query_value($self->fonts_location);
+    }
 
     # body params
     if (defined $self->convert_workbook_options) {
-         $_body_data = JSON->new->convert_blessed->encode( $self->convert_workbook_options);
+        $_body_data = JSON->new->convert_blessed->encode($self->convert_workbook_options);
     }
 
- 
+    return {
+        method => $_method,
+        path => $_resource_path,
+        query_params => $query_params,
+        header_params => $header_params,
+        form_params => $form_params,
+        body => $_body_data,
+    };
+}
+
+# Run the operation through the given API client and return the response.
+sub run_http_request {
+    my ($self, %args) = @_;
+
+    my $client = $args{'client'};
+    my $http_request = $self->create_http_request('client' => $client);
 
     # authentication setting, if any
     my $auth_settings = [qw()];
 
     # make the API Call
-    my $response = $client->call_api($_resource_path, $_method, $query_params, $form_params, $header_params, $_body_data, $auth_settings);
+    my $response = $client->call_api(
+        $http_request->{path},
+        $http_request->{method},
+        $http_request->{query_params},
+        $http_request->{form_params},
+        $http_request->{header_params},
+        $http_request->{body},
+        $auth_settings,
+    );
     return $response;
 }
 
-
-__PACKAGE__->method_documentation({
-     'convert_workbook_options' => {
-     	datatype => 'ConvertWorkbookOptions',
-     	base_name => 'convertWorkbookOptions',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'fonts_location' => {
-     	datatype => 'string',
-     	base_name => 'FontsLocation',
-     	description => 'Use Custom fonts.',
-     	format => '',
-     	read_only => '',
-     		},    
+__PACKAGE__->class_documentation({
+    description => '',
+    class => 'PostConvertWorkbookRequest',
+    required => ['convert_workbook_options'],
 });
 
+__PACKAGE__->method_documentation({
+    'convert_workbook_options' => {
+        datatype => 'ConvertWorkbookOptions',
+        base_name => 'convertWorkbookOptions',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'fonts_location' => {
+        datatype => 'string',
+        base_name => 'FontsLocation',
+        description => 'Use Custom fonts.',
+        format => '',
+        read_only => '',
+    },
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'convert_workbook_options' => 'convertWorkbookOptions',
-    'fonts_location' => 'FontsLocation' 
-} );
+    'fonts_location' => 'FontsLocation',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

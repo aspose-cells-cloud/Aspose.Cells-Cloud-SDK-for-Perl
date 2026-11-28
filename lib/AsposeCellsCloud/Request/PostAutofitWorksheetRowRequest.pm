@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -29,188 +29,223 @@ require 5.6.0;
 use strict;
 use warnings;
 use utf8;
-use JSON ;
+use JSON;
 use Data::Dumper;
 use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
 use File::Basename;
+use Carp qw(croak);
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
 __PACKAGE__->mk_classdata('attribute_map' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
-
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
-
+    return $self;
+}
 
 # Run Operation Request
-# PostAutofitWorksheetRowRequest.name : The file name.  ,
-# PostAutofitWorksheetRowRequest.sheetName : The worksheet name.  ,
-# PostAutofitWorksheetRowRequest.rowIndex : The row index.  ,
-# PostAutofitWorksheetRowRequest.firstColumn : The first column index.  ,
-# PostAutofitWorksheetRowRequest.lastColumn : The last column index.  ,
-# PostAutofitWorksheetRowRequest.folder : The folder where the file is situated.  ,
-# PostAutofitWorksheetRowRequest.storageName : The storage name where the file is situated.  ,
-# PostAutofitWorksheetRowRequest.rowCount :    
+# PostAutofitWorksheetRowRequest.name : The file name.
+# PostAutofitWorksheetRowRequest.sheetName : The worksheet name.
+# PostAutofitWorksheetRowRequest.rowIndex : The row index.
+# PostAutofitWorksheetRowRequest.firstColumn : The first column index.
+# PostAutofitWorksheetRowRequest.lastColumn : The last column index.
+# PostAutofitWorksheetRowRequest.folder : The folder where the file is situated.
+# PostAutofitWorksheetRowRequest.storageName : The storage name where the file is situated.
+# PostAutofitWorksheetRowRequest.rowCount : 
 
 {
     my $params = {
-       'client' =>{
+        'client' => {
             data_type => 'ApiClient',
             description => 'API Client.',
             required => '0',
-       }
+        },
     };
-    __PACKAGE__->method_documentation->{ 'post_autofit_worksheet_row' } = { 
-    	summary => 'Autofit a row in the worksheet.',
+    __PACKAGE__->method_documentation->{'post_autofit_worksheet_row'} = {
+        summary => 'Autofit a row in the worksheet.',
         params => $params,
         returns => 'CellsCloudResponse',
     };
 }
 
-sub run_http_request {
+# Build the HTTP request description without performing any I/O.
+# Returns { method, path, query_params, header_params, form_params, body }.
+sub create_http_request {
     my ($self, %args) = @_;
 
     my $client = $args{'client'};
 
+    # verify the required parameter 'name' is set
+    unless (defined $self->name) {
+        croak("Missing the required parameter 'name' when calling post_autofit_worksheet_row");
+    }
+    # verify the required parameter 'sheet_name' is set
+    unless (defined $self->sheet_name) {
+        croak("Missing the required parameter 'sheet_name' when calling post_autofit_worksheet_row");
+    }
+    # verify the required parameter 'row_index' is set
+    unless (defined $self->row_index) {
+        croak("Missing the required parameter 'row_index' when calling post_autofit_worksheet_row");
+    }
+
     # parse inputs
     my $_resource_path = 'v3.0/cells/{name}/worksheets/{sheetName}/autofitrow';
-
     my $_method = 'POST';
     my $query_params = {};
     my $header_params = {};
     my $form_params = {};
-
+    my $_body_data;
 
     my $_header_accept = $client->select_header_accept('application/json');
     if ($_header_accept) {
         $header_params->{'Accept'} = $_header_accept;
     }
     $header_params->{'Content-Type'} = $client->select_header_content_type('application/json');
-    if(defined $self->name){
+
+    if (defined $self->name) {
         my $_base_variable = "{" . "name" . "}";
         my $_base_value = $client->to_path_value($self->name);
-        $_resource_path =~ s/$_base_variable/$_base_value/g;        
+        $_resource_path =~ s/\Q$_base_variable\E/$_base_value/g;
     }
-
-    if(defined $self->sheet_name){
+    if (defined $self->sheet_name) {
         my $_base_variable = "{" . "sheetName" . "}";
         my $_base_value = $client->to_path_value($self->sheet_name);
-        $_resource_path =~ s/$_base_variable/$_base_value/g;        
-    } 
-    if(defined $self->row_index){
-        $query_params->{'rowIndex'} = $client->to_query_value($self->row_index);      
+        $_resource_path =~ s/\Q$_base_variable\E/$_base_value/g;
     }
 
-    if(defined $self->first_column){
-        $query_params->{'firstColumn'} = $client->to_query_value($self->first_column);      
+    if (defined $self->row_index) {
+        $query_params->{'rowIndex'} = $client->to_query_value($self->row_index);
+    }
+    if (defined $self->first_column) {
+        $query_params->{'firstColumn'} = $client->to_query_value($self->first_column);
+    }
+    if (defined $self->last_column) {
+        $query_params->{'lastColumn'} = $client->to_query_value($self->last_column);
+    }
+    if (defined $self->folder) {
+        $query_params->{'folder'} = $client->to_query_value($self->folder);
+    }
+    if (defined $self->storage_name) {
+        $query_params->{'storageName'} = $client->to_query_value($self->storage_name);
+    }
+    if (defined $self->row_count) {
+        $query_params->{'rowCount'} = $client->to_query_value($self->row_count);
     }
 
-    if(defined $self->last_column){
-        $query_params->{'lastColumn'} = $client->to_query_value($self->last_column);      
-    }
+    return {
+        method => $_method,
+        path => $_resource_path,
+        query_params => $query_params,
+        header_params => $header_params,
+        form_params => $form_params,
+        body => $_body_data,
+    };
+}
 
-    if(defined $self->folder){
-        $query_params->{'folder'} = $client->to_query_value($self->folder);      
-    }
+# Run the operation through the given API client and return the response.
+sub run_http_request {
+    my ($self, %args) = @_;
 
-    if(defined $self->storage_name){
-        $query_params->{'storageName'} = $client->to_query_value($self->storage_name);      
-    }
-
-    if(defined $self->row_count){
-        $query_params->{'rowCount'} = $client->to_query_value($self->row_count);      
-    } 
-    my $_body_data;
-
- 
+    my $client = $args{'client'};
+    my $http_request = $self->create_http_request('client' => $client);
 
     # authentication setting, if any
     my $auth_settings = [qw()];
 
     # make the API Call
-    my $response = $client->call_api($_resource_path, $_method, $query_params, $form_params, $header_params, $_body_data, $auth_settings);
+    my $response = $client->call_api(
+        $http_request->{path},
+        $http_request->{method},
+        $http_request->{query_params},
+        $http_request->{form_params},
+        $http_request->{header_params},
+        $http_request->{body},
+        $auth_settings,
+    );
     return $response;
 }
 
-
-__PACKAGE__->method_documentation({
-     'name' => {
-     	datatype => 'string',
-     	base_name => 'name',
-     	description => 'The file name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'sheet_name' => {
-     	datatype => 'string',
-     	base_name => 'sheetName',
-     	description => 'The worksheet name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'row_index' => {
-     	datatype => 'int',
-     	base_name => 'rowIndex',
-     	description => 'The row index.',
-     	format => '',
-     	read_only => '',
-     		},
-     'first_column' => {
-     	datatype => 'int',
-     	base_name => 'firstColumn',
-     	description => 'The first column index.',
-     	format => '',
-     	read_only => '',
-     		},
-     'last_column' => {
-     	datatype => 'int',
-     	base_name => 'lastColumn',
-     	description => 'The last column index.',
-     	format => '',
-     	read_only => '',
-     		},
-     'folder' => {
-     	datatype => 'string',
-     	base_name => 'folder',
-     	description => 'The folder where the file is situated.',
-     	format => '',
-     	read_only => '',
-     		},
-     'storage_name' => {
-     	datatype => 'string',
-     	base_name => 'storageName',
-     	description => 'The storage name where the file is situated.',
-     	format => '',
-     	read_only => '',
-     		},
-     'row_count' => {
-     	datatype => 'int',
-     	base_name => 'rowCount',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},    
+__PACKAGE__->class_documentation({
+    description => 'Autofit a row in the worksheet.',
+    class => 'PostAutofitWorksheetRowRequest',
+    required => ['name', 'sheet_name', 'row_index'],
 });
 
+__PACKAGE__->method_documentation({
+    'name' => {
+        datatype => 'string',
+        base_name => 'name',
+        description => 'The file name.',
+        format => '',
+        read_only => '',
+    },
+    'sheet_name' => {
+        datatype => 'string',
+        base_name => 'sheetName',
+        description => 'The worksheet name.',
+        format => '',
+        read_only => '',
+    },
+    'row_index' => {
+        datatype => 'int',
+        base_name => 'rowIndex',
+        description => 'The row index.',
+        format => '',
+        read_only => '',
+    },
+    'first_column' => {
+        datatype => 'int',
+        base_name => 'firstColumn',
+        description => 'The first column index.',
+        format => '',
+        read_only => '',
+    },
+    'last_column' => {
+        datatype => 'int',
+        base_name => 'lastColumn',
+        description => 'The last column index.',
+        format => '',
+        read_only => '',
+    },
+    'folder' => {
+        datatype => 'string',
+        base_name => 'folder',
+        description => 'The folder where the file is situated.',
+        format => '',
+        read_only => '',
+    },
+    'storage_name' => {
+        datatype => 'string',
+        base_name => 'storageName',
+        description => 'The storage name where the file is situated.',
+        format => '',
+        read_only => '',
+    },
+    'row_count' => {
+        datatype => 'int',
+        base_name => 'rowCount',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'name' => 'name',
     'sheet_name' => 'sheetName',
     'row_index' => 'rowIndex',
@@ -218,10 +253,9 @@ __PACKAGE__->attribute_map( {
     'last_column' => 'lastColumn',
     'folder' => 'folder',
     'storage_name' => 'storageName',
-    'row_count' => 'rowCount' 
-} );
+    'row_count' => 'rowCount',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

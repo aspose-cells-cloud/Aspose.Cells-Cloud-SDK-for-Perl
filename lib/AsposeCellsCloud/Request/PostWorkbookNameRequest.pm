@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -29,162 +29,199 @@ require 5.6.0;
 use strict;
 use warnings;
 use utf8;
-use JSON ;
+use JSON;
 use Data::Dumper;
 use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
 use File::Basename;
+use Carp qw(croak);
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
 __PACKAGE__->mk_classdata('attribute_map' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
-
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
-
+    return $self;
+}
 
 # Run Operation Request
-# PostWorkbookNameRequest.name : The file name.  ,
-# PostWorkbookNameRequest.nameName : the Aspose.Cells.Name element name.  ,
-# PostWorkbookNameRequest.newName : Namenew name.  ,
-# PostWorkbookNameRequest.folder : The folder where the file is situated.  ,
-# PostWorkbookNameRequest.storageName : The storage name where the file is situated.   
+# PostWorkbookNameRequest.name : The file name.
+# PostWorkbookNameRequest.nameName : the Aspose.Cells.Name element name.
+# PostWorkbookNameRequest.newName : Namenew name.
+# PostWorkbookNameRequest.folder : The folder where the file is situated.
+# PostWorkbookNameRequest.storageName : The storage name where the file is situated.
 
 {
     my $params = {
-       'client' =>{
+        'client' => {
             data_type => 'ApiClient',
             description => 'API Client.',
             required => '0',
-       }
+        },
     };
-    __PACKAGE__->method_documentation->{ 'post_workbook_name' } = { 
-    	summary => 'Update a named range in the workbook.',
+    __PACKAGE__->method_documentation->{'post_workbook_name'} = {
+        summary => 'Update a named range in the workbook.',
         params => $params,
         returns => 'CellsCloudResponse',
     };
 }
 
-sub run_http_request {
+# Build the HTTP request description without performing any I/O.
+# Returns { method, path, query_params, header_params, form_params, body }.
+sub create_http_request {
     my ($self, %args) = @_;
 
     my $client = $args{'client'};
 
+    # verify the required parameter 'name' is set
+    unless (defined $self->name) {
+        croak("Missing the required parameter 'name' when calling post_workbook_name");
+    }
+    # verify the required parameter 'name_name' is set
+    unless (defined $self->name_name) {
+        croak("Missing the required parameter 'name_name' when calling post_workbook_name");
+    }
+    # verify the required parameter 'new_name' is set
+    unless (defined $self->new_name) {
+        croak("Missing the required parameter 'new_name' when calling post_workbook_name");
+    }
+
     # parse inputs
     my $_resource_path = 'v3.0/cells/{name}/names/{nameName}';
-
     my $_method = 'POST';
     my $query_params = {};
     my $header_params = {};
     my $form_params = {};
-
+    my $_body_data;
 
     my $_header_accept = $client->select_header_accept('application/json');
     if ($_header_accept) {
         $header_params->{'Accept'} = $_header_accept;
     }
     $header_params->{'Content-Type'} = $client->select_header_content_type('application/json');
-    if(defined $self->name){
+
+    if (defined $self->name) {
         my $_base_variable = "{" . "name" . "}";
         my $_base_value = $client->to_path_value($self->name);
-        $_resource_path =~ s/$_base_variable/$_base_value/g;        
+        $_resource_path =~ s/\Q$_base_variable\E/$_base_value/g;
     }
-
-    if(defined $self->name_name){
+    if (defined $self->name_name) {
         my $_base_variable = "{" . "nameName" . "}";
         my $_base_value = $client->to_path_value($self->name_name);
-        $_resource_path =~ s/$_base_variable/$_base_value/g;        
-    } 
-    if(defined $self->folder){
-        $query_params->{'folder'} = $client->to_query_value($self->folder);      
+        $_resource_path =~ s/\Q$_base_variable\E/$_base_value/g;
     }
 
-    if(defined $self->storage_name){
-        $query_params->{'storageName'} = $client->to_query_value($self->storage_name);      
-    } 
-    my $_body_data;
-
+    if (defined $self->folder) {
+        $query_params->{'folder'} = $client->to_query_value($self->folder);
+    }
+    if (defined $self->storage_name) {
+        $query_params->{'storageName'} = $client->to_query_value($self->storage_name);
+    }
 
     # body params
     if (defined $self->new_name) {
-         $_body_data = JSON->new->convert_blessed->encode( $self->new_name);
+        $_body_data = JSON->new->convert_blessed->encode($self->new_name);
     }
 
- 
+    return {
+        method => $_method,
+        path => $_resource_path,
+        query_params => $query_params,
+        header_params => $header_params,
+        form_params => $form_params,
+        body => $_body_data,
+    };
+}
+
+# Run the operation through the given API client and return the response.
+sub run_http_request {
+    my ($self, %args) = @_;
+
+    my $client = $args{'client'};
+    my $http_request = $self->create_http_request('client' => $client);
 
     # authentication setting, if any
     my $auth_settings = [qw()];
 
     # make the API Call
-    my $response = $client->call_api($_resource_path, $_method, $query_params, $form_params, $header_params, $_body_data, $auth_settings);
+    my $response = $client->call_api(
+        $http_request->{path},
+        $http_request->{method},
+        $http_request->{query_params},
+        $http_request->{form_params},
+        $http_request->{header_params},
+        $http_request->{body},
+        $auth_settings,
+    );
     return $response;
 }
 
-
-__PACKAGE__->method_documentation({
-     'name' => {
-     	datatype => 'string',
-     	base_name => 'name',
-     	description => 'The file name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'name_name' => {
-     	datatype => 'string',
-     	base_name => 'nameName',
-     	description => 'the Aspose.Cells.Name element name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'new_name' => {
-     	datatype => 'Name',
-     	base_name => 'newName',
-     	description => 'Namenew name.',
-     	format => '',
-     	read_only => '',
-     		},
-     'folder' => {
-     	datatype => 'string',
-     	base_name => 'folder',
-     	description => 'The folder where the file is situated.',
-     	format => '',
-     	read_only => '',
-     		},
-     'storage_name' => {
-     	datatype => 'string',
-     	base_name => 'storageName',
-     	description => 'The storage name where the file is situated.',
-     	format => '',
-     	read_only => '',
-     		},    
+__PACKAGE__->class_documentation({
+    description => 'Update a named range in the workbook.',
+    class => 'PostWorkbookNameRequest',
+    required => ['name', 'name_name', 'new_name'],
 });
 
+__PACKAGE__->method_documentation({
+    'name' => {
+        datatype => 'string',
+        base_name => 'name',
+        description => 'The file name.',
+        format => '',
+        read_only => '',
+    },
+    'name_name' => {
+        datatype => 'string',
+        base_name => 'nameName',
+        description => 'the Aspose.Cells.Name element name.',
+        format => '',
+        read_only => '',
+    },
+    'new_name' => {
+        datatype => 'Name',
+        base_name => 'newName',
+        description => 'Namenew name.',
+        format => '',
+        read_only => '',
+    },
+    'folder' => {
+        datatype => 'string',
+        base_name => 'folder',
+        description => 'The folder where the file is situated.',
+        format => '',
+        read_only => '',
+    },
+    'storage_name' => {
+        datatype => 'string',
+        base_name => 'storageName',
+        description => 'The storage name where the file is situated.',
+        format => '',
+        read_only => '',
+    },
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'name' => 'name',
     'name_name' => 'nameName',
     'new_name' => 'newName',
     'folder' => 'folder',
-    'storage_name' => 'storageName' 
-} );
+    'storage_name' => 'storageName',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;

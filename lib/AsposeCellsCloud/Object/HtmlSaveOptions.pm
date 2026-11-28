@@ -8,7 +8,7 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all 
+The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -35,40 +35,41 @@ use Module::Runtime qw(use_module);
 use Log::Any qw($log);
 use Date::Parse;
 use DateTime;
-use AsposeCellsCloud::Object::ImageOrPrintOptions;
-use AsposeCellsCloud::Object::SaveOptions; 
-
 
 use base ("Class::Accessor", "Class::Data::Inheritable");
 
-
-
 __PACKAGE__->mk_classdata('attribute_map' => {});
 __PACKAGE__->mk_classdata('swagger_types' => {});
-__PACKAGE__->mk_classdata('method_documentation' => {}); 
+__PACKAGE__->mk_classdata('method_documentation' => {});
 __PACKAGE__->mk_classdata('class_documentation' => {});
 
+# primitive swagger types are passed through as-is
+my %PRIMITIVE_TYPES = map { $_ => 1 } (
+    'int', 'double', 'float', 'number', 'string', 'boolean', 'bool',
+    'object', 'File', 'map[string,object]',
+);
+
 # new object
-sub new { 
-    my ($class, %args) = @_; 
+sub new {
+    my ($class, %args) = @_;
 
-	my $self = bless {}, $class;
+    my $self = bless {}, $class;
 
-	foreach my $attribute (keys %{$class->attribute_map}) {
-		my $args_key = $class->attribute_map->{$attribute};
-		$self->$attribute( $args{ $args_key } );
-	}
+    foreach my $attribute (keys %{$class->attribute_map}) {
+        my $args_key = $class->attribute_map->{$attribute};
+        $self->$attribute($args{$args_key});
+    }
 
-	return $self;
-}  
+    return $self;
+}
 
 # return perl hash
 sub to_hash {
-    return decode_json(JSON->new->convert_blessed->encode( shift ));
+    return decode_json(JSON->new->convert_blessed->encode(shift));
 }
 
 # used by JSON for serialization
-sub TO_JSON { 
+sub TO_JSON {
     my $self = shift;
     my $_data = {};
     foreach my $_key (keys %{$self->attribute_map}) {
@@ -83,416 +84,420 @@ sub TO_JSON {
 sub from_hash {
     my ($self, $hash) = @_;
 
+    return $self unless defined $hash && ref $hash eq 'HASH';
+
     # loop through attributes and use swagger_types to deserialize the data
-    while ( my ($_key, $_type) = each %{$self->swagger_types} ) {
-    	my $_json_attribute = $self->attribute_map->{$_key}; 
-        if ($_type =~ /^array\[/i) { # array
-            my $_subclass = substr($_type, 6, -1);
-            my @_array = ();
-            foreach my $_element (@{$hash->{$_json_attribute}}) {
-                push @_array, $self->_deserialize($_subclass, $_element);
-            }
-            $self->{$_key} = \@_array;
-        } elsif (exists $hash->{$_json_attribute}) { #hash(model), primitive, datetime
+    while (my ($_key, $_type) = each %{$self->swagger_types}) {
+        my $_json_attribute = $self->attribute_map->{$_key};
+        if (exists $hash->{$_json_attribute}) {
             $self->{$_key} = $self->_deserialize($_type, $hash->{$_json_attribute});
         } else {
-        	$log->debugf("Warning: %s (%s) does not exist in input hash\n", $_key, $_json_attribute);
+            $log->debugf("Warning: %s (%s) does not exist in input hash\n", $_key, $_json_attribute);
         }
     }
 
     return $self;
 }
 
-# deserialize non-array data
+# deserialize data by swagger type (arrays recurse into their element type)
 sub _deserialize {
     my ($self, $type, $data) = @_;
-    $log->debugf("deserializing %s with %s",Dumper($data), $type);
+    $log->debugf("deserializing %s with %s", $type, Dumper($data));
 
-    if ($type eq 'DateTime') {
+    return $data unless defined $data;
+
+    if ($type =~ /^ARRAY\[(.+)\]$/i) { # array
+        my $_subclass = $1;
+        return $data unless ref $data eq 'ARRAY';
+        my @_array = ();
+        foreach my $_element (@$data) {
+            push @_array, $self->_deserialize($_subclass, $_element);
+        }
+        return \@_array;
+    } elsif ($type eq 'DateTime') {
         return DateTime->from_epoch(epoch => str2time($data));
-    } elsif ( grep( /^$type$/, ('int', 'double', 'string', 'boolean'))) {
+    } elsif ($PRIMITIVE_TYPES{$type}) {
         return $data;
-    } else { # hash(model)
-        my $_instance = eval "AsposeCellsCloud::Object::$type->new()";
+    } else { # model
+        return $data unless ref $data eq 'HASH';
+        my $_instance = use_module("AsposeCellsCloud::Object::$type")->new();
         return $_instance->from_hash($data);
     }
 }
 
-
 __PACKAGE__->class_documentation({description => '',
                                   class => 'HtmlSaveOptions',
-                                  required => [], # TODO
+                                  required => [],
 }                                 );
 
-
 __PACKAGE__->method_documentation({
-     'export_page_headers' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportPageHeaders',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_page_footers' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportPageFooters',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_row_column_headings' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportRowColumnHeadings',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'show_all_sheets' => {
-     	datatype => 'boolean',
-     	base_name => 'ShowAllSheets',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'image_options' => {
-     	datatype => 'ImageOrPrintOptions',
-     	base_name => 'ImageOptions',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'save_as_single_file' => {
-     	datatype => 'boolean',
-     	base_name => 'SaveAsSingleFile',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_hidden_worksheet' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportHiddenWorksheet',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_grid_lines' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportGridLines',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'presentation_preference' => {
-     	datatype => 'boolean',
-     	base_name => 'PresentationPreference',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'cell_css_prefix' => {
-     	datatype => 'string',
-     	base_name => 'CellCssPrefix',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'table_css_id' => {
-     	datatype => 'string',
-     	base_name => 'TableCssId',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_full_path_link' => {
-     	datatype => 'boolean',
-     	base_name => 'IsFullPathLink',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_worksheet_css_separately' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportWorksheetCSSSeparately',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_similar_border_style' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportSimilarBorderStyle',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'merge_empty_td_forcely' => {
-     	datatype => 'boolean',
-     	base_name => 'MergeEmptyTdForcely',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_cell_coordinate' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportCellCoordinate',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_extra_headings' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportExtraHeadings',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_headings' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportHeadings',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_formula' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportFormula',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'add_tooltip_text' => {
-     	datatype => 'boolean',
-     	base_name => 'AddTooltipText',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_bogus_row_data' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportBogusRowData',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'exclude_unused_styles' => {
-     	datatype => 'boolean',
-     	base_name => 'ExcludeUnusedStyles',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_document_properties' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportDocumentProperties',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_worksheet_properties' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportWorksheetProperties',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_workbook_properties' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportWorkbookProperties',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_frame_scripts_and_properties' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportFrameScriptsAndProperties',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'attached_files_directory' => {
-     	datatype => 'string',
-     	base_name => 'AttachedFilesDirectory',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'attached_files_url_prefix' => {
-     	datatype => 'string',
-     	base_name => 'AttachedFilesUrlPrefix',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'encoding' => {
-     	datatype => 'string',
-     	base_name => 'Encoding',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_active_worksheet_only' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportActiveWorksheetOnly',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_chart_image_format' => {
-     	datatype => 'string',
-     	base_name => 'ExportChartImageFormat',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'export_images_as_base64' => {
-     	datatype => 'boolean',
-     	base_name => 'ExportImagesAsBase64',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'hidden_col_display_type' => {
-     	datatype => 'string',
-     	base_name => 'HiddenColDisplayType',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'hidden_row_display_type' => {
-     	datatype => 'string',
-     	base_name => 'HiddenRowDisplayType',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'html_cross_string_type' => {
-     	datatype => 'string',
-     	base_name => 'HtmlCrossStringType',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'is_exp_image_to_temp_dir' => {
-     	datatype => 'boolean',
-     	base_name => 'IsExpImageToTempDir',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'page_title' => {
-     	datatype => 'string',
-     	base_name => 'PageTitle',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'parse_html_tag_in_cell' => {
-     	datatype => 'boolean',
-     	base_name => 'ParseHtmlTagInCell',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'cell_name_attribute' => {
-     	datatype => 'string',
-     	base_name => 'CellNameAttribute',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'save_format' => {
-     	datatype => 'string',
-     	base_name => 'SaveFormat',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'cached_file_folder' => {
-     	datatype => 'string',
-     	base_name => 'CachedFileFolder',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'clear_data' => {
-     	datatype => 'boolean',
-     	base_name => 'ClearData',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'create_directory' => {
-     	datatype => 'boolean',
-     	base_name => 'CreateDirectory',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'enable_http_compression' => {
-     	datatype => 'boolean',
-     	base_name => 'EnableHTTPCompression',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'refresh_chart_cache' => {
-     	datatype => 'boolean',
-     	base_name => 'RefreshChartCache',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'sort_names' => {
-     	datatype => 'boolean',
-     	base_name => 'SortNames',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'validate_merged_areas' => {
-     	datatype => 'boolean',
-     	base_name => 'ValidateMergedAreas',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'merge_areas' => {
-     	datatype => 'boolean',
-     	base_name => 'MergeAreas',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'sort_external_names' => {
-     	datatype => 'boolean',
-     	base_name => 'SortExternalNames',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'check_excel_restriction' => {
-     	datatype => 'boolean',
-     	base_name => 'CheckExcelRestriction',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'update_smart_art' => {
-     	datatype => 'boolean',
-     	base_name => 'UpdateSmartArt',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},
-     'encrypt_document_properties' => {
-     	datatype => 'boolean',
-     	base_name => 'EncryptDocumentProperties',
-     	description => '',
-     	format => '',
-     	read_only => '',
-     		},    
+    'export_page_headers' => {
+        datatype => 'boolean',
+        base_name => 'ExportPageHeaders',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_page_footers' => {
+        datatype => 'boolean',
+        base_name => 'ExportPageFooters',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_row_column_headings' => {
+        datatype => 'boolean',
+        base_name => 'ExportRowColumnHeadings',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'show_all_sheets' => {
+        datatype => 'boolean',
+        base_name => 'ShowAllSheets',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'image_options' => {
+        datatype => 'ImageOrPrintOptions',
+        base_name => 'ImageOptions',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'save_as_single_file' => {
+        datatype => 'boolean',
+        base_name => 'SaveAsSingleFile',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_hidden_worksheet' => {
+        datatype => 'boolean',
+        base_name => 'ExportHiddenWorksheet',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_grid_lines' => {
+        datatype => 'boolean',
+        base_name => 'ExportGridLines',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'presentation_preference' => {
+        datatype => 'boolean',
+        base_name => 'PresentationPreference',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'cell_css_prefix' => {
+        datatype => 'string',
+        base_name => 'CellCssPrefix',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'table_css_id' => {
+        datatype => 'string',
+        base_name => 'TableCssId',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_full_path_link' => {
+        datatype => 'boolean',
+        base_name => 'IsFullPathLink',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_worksheet_css_separately' => {
+        datatype => 'boolean',
+        base_name => 'ExportWorksheetCSSSeparately',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_similar_border_style' => {
+        datatype => 'boolean',
+        base_name => 'ExportSimilarBorderStyle',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'merge_empty_td_forcely' => {
+        datatype => 'boolean',
+        base_name => 'MergeEmptyTdForcely',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_cell_coordinate' => {
+        datatype => 'boolean',
+        base_name => 'ExportCellCoordinate',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_extra_headings' => {
+        datatype => 'boolean',
+        base_name => 'ExportExtraHeadings',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_headings' => {
+        datatype => 'boolean',
+        base_name => 'ExportHeadings',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_formula' => {
+        datatype => 'boolean',
+        base_name => 'ExportFormula',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'add_tooltip_text' => {
+        datatype => 'boolean',
+        base_name => 'AddTooltipText',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_bogus_row_data' => {
+        datatype => 'boolean',
+        base_name => 'ExportBogusRowData',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'exclude_unused_styles' => {
+        datatype => 'boolean',
+        base_name => 'ExcludeUnusedStyles',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_document_properties' => {
+        datatype => 'boolean',
+        base_name => 'ExportDocumentProperties',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_worksheet_properties' => {
+        datatype => 'boolean',
+        base_name => 'ExportWorksheetProperties',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_workbook_properties' => {
+        datatype => 'boolean',
+        base_name => 'ExportWorkbookProperties',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_frame_scripts_and_properties' => {
+        datatype => 'boolean',
+        base_name => 'ExportFrameScriptsAndProperties',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'attached_files_directory' => {
+        datatype => 'string',
+        base_name => 'AttachedFilesDirectory',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'attached_files_url_prefix' => {
+        datatype => 'string',
+        base_name => 'AttachedFilesUrlPrefix',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'encoding' => {
+        datatype => 'string',
+        base_name => 'Encoding',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_active_worksheet_only' => {
+        datatype => 'boolean',
+        base_name => 'ExportActiveWorksheetOnly',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_chart_image_format' => {
+        datatype => 'string',
+        base_name => 'ExportChartImageFormat',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'export_images_as_base64' => {
+        datatype => 'boolean',
+        base_name => 'ExportImagesAsBase64',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'hidden_col_display_type' => {
+        datatype => 'string',
+        base_name => 'HiddenColDisplayType',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'hidden_row_display_type' => {
+        datatype => 'string',
+        base_name => 'HiddenRowDisplayType',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'html_cross_string_type' => {
+        datatype => 'string',
+        base_name => 'HtmlCrossStringType',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'is_exp_image_to_temp_dir' => {
+        datatype => 'boolean',
+        base_name => 'IsExpImageToTempDir',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'page_title' => {
+        datatype => 'string',
+        base_name => 'PageTitle',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'parse_html_tag_in_cell' => {
+        datatype => 'boolean',
+        base_name => 'ParseHtmlTagInCell',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'cell_name_attribute' => {
+        datatype => 'string',
+        base_name => 'CellNameAttribute',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'save_format' => {
+        datatype => 'string',
+        base_name => 'SaveFormat',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'cached_file_folder' => {
+        datatype => 'string',
+        base_name => 'CachedFileFolder',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'clear_data' => {
+        datatype => 'boolean',
+        base_name => 'ClearData',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'create_directory' => {
+        datatype => 'boolean',
+        base_name => 'CreateDirectory',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'enable_http_compression' => {
+        datatype => 'boolean',
+        base_name => 'EnableHTTPCompression',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'refresh_chart_cache' => {
+        datatype => 'boolean',
+        base_name => 'RefreshChartCache',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'sort_names' => {
+        datatype => 'boolean',
+        base_name => 'SortNames',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'validate_merged_areas' => {
+        datatype => 'boolean',
+        base_name => 'ValidateMergedAreas',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'merge_areas' => {
+        datatype => 'boolean',
+        base_name => 'MergeAreas',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'sort_external_names' => {
+        datatype => 'boolean',
+        base_name => 'SortExternalNames',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'check_excel_restriction' => {
+        datatype => 'boolean',
+        base_name => 'CheckExcelRestriction',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'update_smart_art' => {
+        datatype => 'boolean',
+        base_name => 'UpdateSmartArt',
+        description => '',
+        format => '',
+        read_only => '',
+    },
+    'encrypt_document_properties' => {
+        datatype => 'boolean',
+        base_name => 'EncryptDocumentProperties',
+        description => '',
+        format => '',
+        read_only => '',
+    },
 });
 
-__PACKAGE__->swagger_types( {
+__PACKAGE__->swagger_types({
     'export_page_headers' => 'boolean',
     'export_page_footers' => 'boolean',
     'export_row_column_headings' => 'boolean',
@@ -544,10 +549,10 @@ __PACKAGE__->swagger_types( {
     'sort_external_names' => 'boolean',
     'check_excel_restriction' => 'boolean',
     'update_smart_art' => 'boolean',
-    'encrypt_document_properties' => 'boolean' 
-} );
+    'encrypt_document_properties' => 'boolean',
+});
 
-__PACKAGE__->attribute_map( {
+__PACKAGE__->attribute_map({
     'export_page_headers' => 'ExportPageHeaders',
     'export_page_footers' => 'ExportPageFooters',
     'export_row_column_headings' => 'ExportRowColumnHeadings',
@@ -599,10 +604,9 @@ __PACKAGE__->attribute_map( {
     'sort_external_names' => 'SortExternalNames',
     'check_excel_restriction' => 'CheckExcelRestriction',
     'update_smart_art' => 'UpdateSmartArt',
-    'encrypt_document_properties' => 'EncryptDocumentProperties' 
-} );
+    'encrypt_document_properties' => 'EncryptDocumentProperties',
+});
 
 __PACKAGE__->mk_accessors(keys %{__PACKAGE__->attribute_map});
-
 
 1;
