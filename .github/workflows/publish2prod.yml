@@ -1,9 +1,7 @@
 name: Release Perl Dist to CPAN
 
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: read
