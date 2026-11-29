@@ -34,6 +34,9 @@ jobs:
       - name: Build distribution tarball
         run: make dist
 
+      - name: Install PAUSE::Client (provides cpan-upload)
+        run: cpanm -n PAUSE::Client
+
       - name: Upload to PAUSE / CPAN
         run: |
           DIST=$(ls *.tar.gz | head -n1)
