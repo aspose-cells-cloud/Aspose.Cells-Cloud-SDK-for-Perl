@@ -34,8 +34,8 @@ jobs:
       - name: Build distribution tarball
         run: make dist
 
-      - name: Install PAUSE::Client (provides cpan-upload)
-        run: cpanm -n PAUSE::Client
+      - name: Install CPAN::Uploader (provides cpan-upload)
+        run: cpanm -n CPAN::Uploader
 
       - name: Verify cpan-upload is available
         run: |
