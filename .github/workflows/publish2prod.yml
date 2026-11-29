@@ -37,9 +37,16 @@ jobs:
       - name: Install PAUSE::Client (provides cpan-upload)
         run: cpanm -n PAUSE::Client
 
+      - name: Verify cpan-upload is available
+        run: |
+          which cpan-upload || { echo "cpan-upload still not in PATH"; exit 1; }
+          cpan-upload --help || true
+
       - name: Upload to PAUSE / CPAN
         run: |
           DIST=$(ls *.tar.gz | head -n1)
+          [ -n "$DIST" ] || { echo "no tarball produced by make dist"; exit 1; }
+          echo "uploading $DIST"
           cpan-upload \
             --user "$PAUSE_USERID" \
             --password "$PAUSE_PASSWORD" \
