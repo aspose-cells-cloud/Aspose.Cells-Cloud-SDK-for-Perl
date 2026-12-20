@@ -76,7 +76,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'aggregate_cells_by_color__deprecated'} = {
-        summary => 'Deprecated: Use String) instead. This endpoint exists only for backward compatibility with clients that used the misspelled route calculate/aggergate/color. It will be removed in a future major version.',
+        summary => 'Deprecated: Use AggregateCellsByColor instead. This endpoint exists only for backward compatibility with clients that used the misspelled route calculate/aggergate/color. It will be removed in a future major version.',
         params => $params,
         returns => 'AggregateResultByColorResponse',
     };
@@ -165,7 +165,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => 'Deprecated: Use String) instead. This endpoint exists only for backward compatibility with clients that used the misspelled route calculate/aggergate/color. It will be removed in a future major version.',
+    description => 'Deprecated: Use AggregateCellsByColor instead. This endpoint exists only for backward compatibility with clients that used the misspelled route calculate/aggergate/color. It will be removed in a future major version.',
     class => 'AggregateCellsByColor_DeprecatedRequest',
     required => ['spreadsheet'],
 });

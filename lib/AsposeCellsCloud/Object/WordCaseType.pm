@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Defines the types of word case transformations.',
                                   class => 'WordCaseType',
                                   required => [],
 }                                 );

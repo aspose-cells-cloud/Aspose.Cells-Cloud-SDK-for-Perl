@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Represents options of saving an ebook file (e.g. EPUB, MOBI). Inherits HTML export options to generate the ebook content.',
                                   class => 'EbookSaveOptions',
                                   required => [],
 }                                 );

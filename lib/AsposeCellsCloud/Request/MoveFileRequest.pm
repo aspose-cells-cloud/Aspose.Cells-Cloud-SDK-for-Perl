@@ -59,11 +59,11 @@ sub new {
 }
 
 # Run Operation Request
-# MoveFileRequest.srcPath : 
-# MoveFileRequest.destPath : 
-# MoveFileRequest.srcStorageName : 
-# MoveFileRequest.destStorageName : 
-# MoveFileRequest.versionId : 
+# MoveFileRequest.srcPath : Source file path e.g. \'/src.ext\'
+# MoveFileRequest.destPath : Destination file path e.g. \'/dest.ext\'
+# MoveFileRequest.srcStorageName : Source storage name
+# MoveFileRequest.destStorageName : Destination storage name
+# MoveFileRequest.versionId : File version ID to move
 
 {
     my $params = {
@@ -74,7 +74,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'move_file'} = {
-        summary => '',
+        summary => 'Move file',
         params => $params,
         returns => 'void',
     };
@@ -163,7 +163,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Move file',
     class => 'MoveFileRequest',
     required => ['src_path', 'dest_path'],
 });
@@ -172,35 +172,35 @@ __PACKAGE__->method_documentation({
     'src_path' => {
         datatype => 'string',
         base_name => 'srcPath',
-        description => '',
+        description => 'Source file path e.g. \'/src.ext\'',
         format => '',
         read_only => '',
     },
     'dest_path' => {
         datatype => 'string',
         base_name => 'destPath',
-        description => '',
+        description => 'Destination file path e.g. \'/dest.ext\'',
         format => '',
         read_only => '',
     },
     'src_storage_name' => {
         datatype => 'string',
         base_name => 'srcStorageName',
-        description => '',
+        description => 'Source storage name',
         format => '',
         read_only => '',
     },
     'dest_storage_name' => {
         datatype => 'string',
         base_name => 'destStorageName',
-        description => '',
+        description => 'Destination storage name',
         format => '',
         read_only => '',
     },
     'version_id' => {
         datatype => 'string',
         base_name => 'versionId',
-        description => '',
+        description => 'File version ID to move',
         format => '',
         read_only => '',
     },

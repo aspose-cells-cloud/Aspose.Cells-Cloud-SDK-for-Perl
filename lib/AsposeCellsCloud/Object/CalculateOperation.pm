@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Specifies the arithmetic operation to apply during a calculation.',
                                   class => 'CalculateOperation',
                                   required => [],
 }                                 );

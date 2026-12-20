@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Specifies the delimiter character used to split text.',
                                   class => 'DelimitersType',
                                   required => [],
 }                                 );

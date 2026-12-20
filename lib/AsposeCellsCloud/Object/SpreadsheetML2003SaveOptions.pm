@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Represents the options of saving .xml file.',
                                   class => 'SpreadsheetML2003SaveOptions',
                                   required => [],
 }                                 );

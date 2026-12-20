@@ -59,9 +59,9 @@ sub new {
 }
 
 # Run Operation Request
-# DownloadFileRequest.path : 
-# DownloadFileRequest.storageName : 
-# DownloadFileRequest.versionId : 
+# DownloadFileRequest.path : File path e.g. \'/folder/file.ext\'
+# DownloadFileRequest.storageName : Storage name
+# DownloadFileRequest.versionId : File version ID to download
 
 {
     my $params = {
@@ -72,7 +72,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'download_file'} = {
-        summary => '',
+        summary => 'Download file',
         params => $params,
         returns => 'File',
     };
@@ -151,7 +151,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Download file',
     class => 'DownloadFileRequest',
     required => ['path'],
 });
@@ -160,21 +160,21 @@ __PACKAGE__->method_documentation({
     'path' => {
         datatype => 'string',
         base_name => 'path',
-        description => '',
+        description => 'File path e.g. \'/folder/file.ext\'',
         format => '',
         read_only => '',
     },
     'storage_name' => {
         datatype => 'string',
         base_name => 'storageName',
-        description => '',
+        description => 'Storage name',
         format => '',
         read_only => '',
     },
     'version_id' => {
         datatype => 'string',
         base_name => 'versionId',
-        description => '',
+        description => 'File version ID to download',
         format => '',
         read_only => '',
     },

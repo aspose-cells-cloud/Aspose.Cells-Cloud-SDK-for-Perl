@@ -60,10 +60,10 @@ sub new {
 
 # Run Operation Request
 # MathCalculateRequest.Spreadsheet : Upload spreadsheet file.
-# MathCalculateRequest.operation : 
-# MathCalculateRequest.value : 
-# MathCalculateRequest.worksheet : 
-# MathCalculateRequest.range : 
+# MathCalculateRequest.operation : Specify calculation operation methods, including Addition, subtraction, multiplication, and division.
+# MathCalculateRequest.value : The specific value can be an integer or a floating point number.
+# MathCalculateRequest.worksheet : Specified worksheet.
+# MathCalculateRequest.range : Specified range.
 # MathCalculateRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.
 # MathCalculateRequest.password : The password for opening spreadsheet file.
 
@@ -76,7 +76,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'math_calculate'} = {
-        summary => '',
+        summary => 'The Math Calculate API enables you to perform a variety of mathematical operations on a selected range of cells. You can add or subtract a specific number from all selected cells, as well as multiply or divide individual cells and entire columns. This API simplifies complex calculations and enhances data manipulation capabilities.',
         params => $params,
         returns => 'File',
     };
@@ -173,7 +173,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'The Math Calculate API enables you to perform a variety of mathematical operations on a selected range of cells. You can add or subtract a specific number from all selected cells, as well as multiply or divide individual cells and entire columns. This API simplifies complex calculations and enhances data manipulation capabilities.',
     class => 'MathCalculateRequest',
     required => ['spreadsheet', 'operation', 'value'],
 });
@@ -189,28 +189,28 @@ __PACKAGE__->method_documentation({
     'operation' => {
         datatype => 'string',
         base_name => 'operation',
-        description => '',
+        description => 'Specify calculation operation methods, including Addition, subtraction, multiplication, and division.',
         format => '',
         read_only => '',
     },
     'value' => {
         datatype => 'string',
         base_name => 'value',
-        description => '',
+        description => 'The specific value can be an integer or a floating point number.',
         format => '',
         read_only => '',
     },
     'worksheet' => {
         datatype => 'string',
         base_name => 'worksheet',
-        description => '',
+        description => 'Specified worksheet.',
         format => '',
         read_only => '',
     },
     'range' => {
         datatype => 'string',
         base_name => 'range',
-        description => '',
+        description => 'Specified range.',
         format => '',
         read_only => '',
     },

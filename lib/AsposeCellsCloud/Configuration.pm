@@ -32,7 +32,7 @@ use utf8;
 use Log::Any qw($log);
 use Carp;
 
-use constant VERSION => '26.11.0';
+use constant VERSION => '26.12.2';
 
 =head1 Name
 

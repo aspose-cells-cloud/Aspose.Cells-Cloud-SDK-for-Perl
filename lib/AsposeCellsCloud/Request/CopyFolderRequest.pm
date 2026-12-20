@@ -59,10 +59,10 @@ sub new {
 }
 
 # Run Operation Request
-# CopyFolderRequest.srcPath : 
-# CopyFolderRequest.destPath : 
-# CopyFolderRequest.srcStorageName : 
-# CopyFolderRequest.destStorageName : 
+# CopyFolderRequest.srcPath : Source folder path e.g. \'/src\'
+# CopyFolderRequest.destPath : Destination folder path e.g. \'/dst\'
+# CopyFolderRequest.srcStorageName : Source storage name
+# CopyFolderRequest.destStorageName : Destination storage name
 
 {
     my $params = {
@@ -73,7 +73,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'copy_folder'} = {
-        summary => '',
+        summary => 'Copy folder',
         params => $params,
         returns => 'void',
     };
@@ -159,7 +159,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Copy folder',
     class => 'CopyFolderRequest',
     required => ['src_path', 'dest_path'],
 });
@@ -168,28 +168,28 @@ __PACKAGE__->method_documentation({
     'src_path' => {
         datatype => 'string',
         base_name => 'srcPath',
-        description => '',
+        description => 'Source folder path e.g. \'/src\'',
         format => '',
         read_only => '',
     },
     'dest_path' => {
         datatype => 'string',
         base_name => 'destPath',
-        description => '',
+        description => 'Destination folder path e.g. \'/dst\'',
         format => '',
         read_only => '',
     },
     'src_storage_name' => {
         datatype => 'string',
         base_name => 'srcStorageName',
-        description => '',
+        description => 'Source storage name',
         format => '',
         read_only => '',
     },
     'dest_storage_name' => {
         datatype => 'string',
         base_name => 'destStorageName',
-        description => '',
+        description => 'Destination storage name',
         format => '',
         read_only => '',
     },

@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Represents the response containing a list of broken external links found in a workbook.',
                                   class => 'BrokenLinksResponse',
                                   required => [],
 }                                 );

@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Represents a text item found during a text search operation, including its location and content.',
                                   class => 'TextItem',
                                   required => [],
 }                                 );

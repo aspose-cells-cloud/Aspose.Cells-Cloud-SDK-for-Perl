@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Specifies whether the color applies to the font or the background of a cell.',
                                   class => 'ColorPositionType',
                                   required => [],
 }                                 );

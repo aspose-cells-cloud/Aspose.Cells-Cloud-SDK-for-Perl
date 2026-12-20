@@ -60,8 +60,8 @@ sub new {
 
 # Run Operation Request
 # UploadFileRequest.UploadFiles : Upload files to cloud storage.
-# UploadFileRequest.path : 
-# UploadFileRequest.storageName : 
+# UploadFileRequest.path : Path where to upload including filename and extension e.g. /file.ext or /Folder 1/file.ext If the content is multipart and path does not contains the file name it tries to get them from filename parameter from Content-Disposition header.
+# UploadFileRequest.storageName : Storage name
 
 {
     my $params = {
@@ -72,7 +72,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'upload_file'} = {
-        summary => '',
+        summary => 'Upload file',
         params => $params,
         returns => 'FilesUploadResult',
     };
@@ -156,7 +156,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Upload file',
     class => 'UploadFileRequest',
     required => ['upload_files', 'path'],
 });
@@ -172,14 +172,14 @@ __PACKAGE__->method_documentation({
     'path' => {
         datatype => 'string',
         base_name => 'path',
-        description => '',
+        description => 'Path where to upload including filename and extension e.g. /file.ext or /Folder 1/file.ext If the content is multipart and path does not contains the file name it tries to get them from filename parameter from Content-Disposition header.',
         format => '',
         read_only => '',
     },
     'storage_name' => {
         datatype => 'string',
         base_name => 'storageName',
-        description => '',
+        description => 'Storage name',
         format => '',
         read_only => '',
     },

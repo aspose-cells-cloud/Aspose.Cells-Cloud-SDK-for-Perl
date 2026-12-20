@@ -59,7 +59,7 @@ sub new {
 }
 
 # Run Operation Request
-# StorageExistsRequest.storageName : 
+# StorageExistsRequest.storageName : Storage name
 
 {
     my $params = {
@@ -70,7 +70,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'storage_exists'} = {
-        summary => '',
+        summary => 'Check if storage exists',
         params => $params,
         returns => 'StorageExist',
     };
@@ -142,7 +142,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Check if storage exists',
     class => 'StorageExistsRequest',
     required => ['storage_name'],
 });
@@ -151,7 +151,7 @@ __PACKAGE__->method_documentation({
     'storage_name' => {
         datatype => 'string',
         base_name => 'storageName',
-        description => '',
+        description => 'Storage name',
         format => '',
         read_only => '',
     },

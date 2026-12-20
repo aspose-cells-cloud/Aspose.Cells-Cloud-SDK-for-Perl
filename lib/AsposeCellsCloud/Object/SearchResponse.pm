@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Represents the response containing the results of a text search operation across a workbook.',
                                   class => 'SearchResponse',
                                   required => [],
 }                                 );

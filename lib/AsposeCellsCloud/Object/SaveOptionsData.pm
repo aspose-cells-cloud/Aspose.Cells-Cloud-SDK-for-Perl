@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Represents the data for a save operation, including the save options, target filename, and storage.',
                                   class => 'SaveOptionsData',
                                   required => [],
 }                                 );

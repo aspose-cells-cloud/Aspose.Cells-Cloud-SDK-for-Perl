@@ -59,9 +59,9 @@ sub new {
 }
 
 # Run Operation Request
-# ObjectExistsRequest.path : 
-# ObjectExistsRequest.storageName : 
-# ObjectExistsRequest.versionId : 
+# ObjectExistsRequest.path : File or folder path e.g. \'/file.ext\' or \'/folder\'
+# ObjectExistsRequest.storageName : Storage name
+# ObjectExistsRequest.versionId : File version ID
 
 {
     my $params = {
@@ -72,7 +72,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'object_exists'} = {
-        summary => '',
+        summary => 'Check if file or folder exists',
         params => $params,
         returns => 'ObjectExist',
     };
@@ -151,7 +151,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Check if file or folder exists',
     class => 'ObjectExistsRequest',
     required => ['path'],
 });
@@ -160,21 +160,21 @@ __PACKAGE__->method_documentation({
     'path' => {
         datatype => 'string',
         base_name => 'path',
-        description => '',
+        description => 'File or folder path e.g. \'/file.ext\' or \'/folder\'',
         format => '',
         read_only => '',
     },
     'storage_name' => {
         datatype => 'string',
         base_name => 'storageName',
-        description => '',
+        description => 'Storage name',
         format => '',
         read_only => '',
     },
     'version_id' => {
         datatype => 'string',
         base_name => 'versionId',
-        description => '',
+        description => 'File version ID',
         format => '',
         read_only => '',
     },

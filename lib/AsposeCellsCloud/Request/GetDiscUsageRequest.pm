@@ -59,7 +59,7 @@ sub new {
 }
 
 # Run Operation Request
-# GetDiscUsageRequest.storageName : 
+# GetDiscUsageRequest.storageName : Storage name
 
 {
     my $params = {
@@ -70,7 +70,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'get_disc_usage'} = {
-        summary => '',
+        summary => 'Get disc usage',
         params => $params,
         returns => 'DiscUsage',
     };
@@ -136,7 +136,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Get disc usage',
     class => 'GetDiscUsageRequest',
     required => [],
 });
@@ -145,7 +145,7 @@ __PACKAGE__->method_documentation({
     'storage_name' => {
         datatype => 'string',
         base_name => 'storageName',
-        description => '',
+        description => 'Storage name',
         format => '',
         read_only => '',
     },

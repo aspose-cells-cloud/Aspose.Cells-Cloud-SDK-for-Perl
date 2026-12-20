@@ -59,10 +59,10 @@ sub new {
 }
 
 # Run Operation Request
-# MoveFolderRequest.srcPath : 
-# MoveFolderRequest.destPath : 
-# MoveFolderRequest.srcStorageName : 
-# MoveFolderRequest.destStorageName : 
+# MoveFolderRequest.srcPath : Folder path to move e.g. \'/folder\'
+# MoveFolderRequest.destPath : Destination folder path to move to e.g \'/dst\'
+# MoveFolderRequest.srcStorageName : Source storage name
+# MoveFolderRequest.destStorageName : Destination storage name
 
 {
     my $params = {
@@ -73,7 +73,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'move_folder'} = {
-        summary => '',
+        summary => 'Move folder',
         params => $params,
         returns => 'void',
     };
@@ -159,7 +159,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Move folder',
     class => 'MoveFolderRequest',
     required => ['src_path', 'dest_path'],
 });
@@ -168,28 +168,28 @@ __PACKAGE__->method_documentation({
     'src_path' => {
         datatype => 'string',
         base_name => 'srcPath',
-        description => '',
+        description => 'Folder path to move e.g. \'/folder\'',
         format => '',
         read_only => '',
     },
     'dest_path' => {
         datatype => 'string',
         base_name => 'destPath',
-        description => '',
+        description => 'Destination folder path to move to e.g \'/dst\'',
         format => '',
         read_only => '',
     },
     'src_storage_name' => {
         datatype => 'string',
         base_name => 'srcStorageName',
-        description => '',
+        description => 'Source storage name',
         format => '',
         read_only => '',
     },
     'dest_storage_name' => {
         datatype => 'string',
         base_name => 'destStorageName',
-        description => '',
+        description => 'Destination storage name',
         format => '',
         read_only => '',
     },

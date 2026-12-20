@@ -59,11 +59,11 @@ sub new {
 }
 
 # Run Operation Request
-# CopyFileRequest.srcPath : 
-# CopyFileRequest.destPath : 
-# CopyFileRequest.srcStorageName : 
-# CopyFileRequest.destStorageName : 
-# CopyFileRequest.versionId : 
+# CopyFileRequest.srcPath : Source file path e.g. \'/folder/file.ext\'
+# CopyFileRequest.destPath : Destination file path
+# CopyFileRequest.srcStorageName : Source storage name
+# CopyFileRequest.destStorageName : Destination storage name
+# CopyFileRequest.versionId : File version ID to copy
 
 {
     my $params = {
@@ -74,7 +74,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'copy_file'} = {
-        summary => '',
+        summary => 'Copy file',
         params => $params,
         returns => 'void',
     };
@@ -163,7 +163,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Copy file',
     class => 'CopyFileRequest',
     required => ['src_path', 'dest_path'],
 });
@@ -172,35 +172,35 @@ __PACKAGE__->method_documentation({
     'src_path' => {
         datatype => 'string',
         base_name => 'srcPath',
-        description => '',
+        description => 'Source file path e.g. \'/folder/file.ext\'',
         format => '',
         read_only => '',
     },
     'dest_path' => {
         datatype => 'string',
         base_name => 'destPath',
-        description => '',
+        description => 'Destination file path',
         format => '',
         read_only => '',
     },
     'src_storage_name' => {
         datatype => 'string',
         base_name => 'srcStorageName',
-        description => '',
+        description => 'Source storage name',
         format => '',
         read_only => '',
     },
     'dest_storage_name' => {
         datatype => 'string',
         base_name => 'destStorageName',
-        description => '',
+        description => 'Destination storage name',
         format => '',
         read_only => '',
     },
     'version_id' => {
         datatype => 'string',
         base_name => 'versionId',
-        description => '',
+        description => 'File version ID to copy',
         format => '',
         read_only => '',
     },

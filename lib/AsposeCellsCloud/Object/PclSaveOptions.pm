@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Represents the options of saving a PCL (Printer Command Language) file.',
                                   class => 'PclSaveOptions',
                                   required => [],
 }                                 );

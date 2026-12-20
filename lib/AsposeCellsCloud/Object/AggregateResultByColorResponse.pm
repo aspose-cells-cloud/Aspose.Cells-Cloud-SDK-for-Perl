@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Represents the response containing aggregate results grouped and summarized by cell color.',
                                   class => 'AggregateResultByColorResponse',
                                   required => [],
 }                                 );

@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Specifies the source type of cell formatting or data.',
                                   class => 'CellSourceType',
                                   required => [],
 }                                 );

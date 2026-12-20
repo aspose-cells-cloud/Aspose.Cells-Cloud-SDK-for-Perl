@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Specifies the position option for inserting or removing text relative to the existing content.',
                                   class => 'PositionOptionsType',
                                   required => [],
 }                                 );

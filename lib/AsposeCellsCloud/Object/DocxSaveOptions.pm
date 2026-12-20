@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Represents options of saving .docx file.',
                                   class => 'DocxSaveOptions',
                                   required => [],
 }                                 );

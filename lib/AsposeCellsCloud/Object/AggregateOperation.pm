@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Specifies the type of aggregate operation to perform on a set of values.',
                                   class => 'AggregateOperation',
                                   required => [],
 }                                 );

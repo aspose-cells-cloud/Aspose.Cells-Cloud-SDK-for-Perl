@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Represents an RSA public key used for encryption in Cells Cloud operations.',
                                   class => 'CellsCloudPublicKey',
                                   required => [],
 }                                 );

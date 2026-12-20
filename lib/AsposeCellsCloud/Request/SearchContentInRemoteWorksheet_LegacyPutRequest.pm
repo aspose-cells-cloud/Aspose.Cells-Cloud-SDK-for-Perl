@@ -59,11 +59,11 @@ sub new {
 }
 
 # Run Operation Request
-# SearchContentInRemoteWorksheet_LegacyPutRequest.name : 
-# SearchContentInRemoteWorksheet_LegacyPutRequest.worksheet : 
-# SearchContentInRemoteWorksheet_LegacyPutRequest.searchText : 
-# SearchContentInRemoteWorksheet_LegacyPutRequest.ignoringCase : 
-# SearchContentInRemoteWorksheet_LegacyPutRequest.folder : 
+# SearchContentInRemoteWorksheet_LegacyPutRequest.name : Specify the search workbook file name.
+# SearchContentInRemoteWorksheet_LegacyPutRequest.worksheet : Specify the search worksheet name.
+# SearchContentInRemoteWorksheet_LegacyPutRequest.searchText : Specify the search content.
+# SearchContentInRemoteWorksheet_LegacyPutRequest.ignoringCase : Ignore the text case of the search. Default is true.
+# SearchContentInRemoteWorksheet_LegacyPutRequest.folder : The folder path where the workbook is stored.
 # SearchContentInRemoteWorksheet_LegacyPutRequest.storageName : (Optional) The name of the storage if using custom cloud storage. Use default storage if omitted.
 # SearchContentInRemoteWorksheet_LegacyPutRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.
 # SearchContentInRemoteWorksheet_LegacyPutRequest.password : The password for opening spreadsheet file.
@@ -77,7 +77,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'search_content_in_remote_worksheet__legacy_put'} = {
-        summary => 'Deprecated PUT route for String). This endpoint exists only for backward compatibility with clients that used the PUT verb on this read-only route. It will be removed in a future major version.',
+        summary => 'Deprecated PUT route for SearchContentInRemoteWorksheet. This endpoint exists only for backward compatibility with clients that used the PUT verb on this read-only route. It will be removed in a future major version.',
         params => $params,
         returns => 'SearchResponse',
     };
@@ -181,7 +181,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => 'Deprecated PUT route for String). This endpoint exists only for backward compatibility with clients that used the PUT verb on this read-only route. It will be removed in a future major version.',
+    description => 'Deprecated PUT route for SearchContentInRemoteWorksheet. This endpoint exists only for backward compatibility with clients that used the PUT verb on this read-only route. It will be removed in a future major version.',
     class => 'SearchContentInRemoteWorksheet_LegacyPutRequest',
     required => ['name', 'worksheet', 'search_text'],
 });
@@ -190,35 +190,35 @@ __PACKAGE__->method_documentation({
     'name' => {
         datatype => 'string',
         base_name => 'name',
-        description => '',
+        description => 'Specify the search workbook file name.',
         format => '',
         read_only => '',
     },
     'worksheet' => {
         datatype => 'string',
         base_name => 'worksheet',
-        description => '',
+        description => 'Specify the search worksheet name.',
         format => '',
         read_only => '',
     },
     'search_text' => {
         datatype => 'string',
         base_name => 'searchText',
-        description => '',
+        description => 'Specify the search content.',
         format => '',
         read_only => '',
     },
     'ignoring_case' => {
         datatype => 'boolean',
         base_name => 'ignoringCase',
-        description => '',
+        description => 'Ignore the text case of the search. Default is true.',
         format => '',
         read_only => '',
     },
     'folder' => {
         datatype => 'string',
         base_name => 'folder',
-        description => '',
+        description => 'The folder path where the workbook is stored.',
         format => '',
         read_only => '',
     },

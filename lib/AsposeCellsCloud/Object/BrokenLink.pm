@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Represents a broken hyperlink found within a spreadsheet, including its location and target address.',
                                   class => 'BrokenLink',
                                   required => [],
 }                                 );

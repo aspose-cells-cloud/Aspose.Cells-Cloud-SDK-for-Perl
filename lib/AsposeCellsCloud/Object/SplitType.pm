@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Specifies the direction in which text is split into separate cells.',
                                   class => 'SplitType',
                                   required => [],
 }                                 );

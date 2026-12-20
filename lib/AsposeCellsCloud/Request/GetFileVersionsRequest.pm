@@ -59,8 +59,8 @@ sub new {
 }
 
 # Run Operation Request
-# GetFileVersionsRequest.path : 
-# GetFileVersionsRequest.storageName : 
+# GetFileVersionsRequest.path : File path e.g. \'/file.ext\'
+# GetFileVersionsRequest.storageName : Storage name
 
 {
     my $params = {
@@ -71,7 +71,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'get_file_versions'} = {
-        summary => '',
+        summary => 'Get file versions',
         params => $params,
         returns => 'FileVersions',
     };
@@ -147,7 +147,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Get file versions',
     class => 'GetFileVersionsRequest',
     required => ['path'],
 });
@@ -156,14 +156,14 @@ __PACKAGE__->method_documentation({
     'path' => {
         datatype => 'string',
         base_name => 'path',
-        description => '',
+        description => 'File path e.g. \'/file.ext\'',
         format => '',
         read_only => '',
     },
     'storage_name' => {
         datatype => 'string',
         base_name => 'storageName',
-        description => '',
+        description => 'Storage name',
         format => '',
         read_only => '',
     },

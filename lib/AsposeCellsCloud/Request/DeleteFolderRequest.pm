@@ -59,9 +59,9 @@ sub new {
 }
 
 # Run Operation Request
-# DeleteFolderRequest.path : 
-# DeleteFolderRequest.storageName : 
-# DeleteFolderRequest.recursive : 
+# DeleteFolderRequest.path : Folder path e.g. \'/folder\'
+# DeleteFolderRequest.storageName : Storage name
+# DeleteFolderRequest.recursive : Enable to delete folders, subfolders and files
 
 {
     my $params = {
@@ -72,7 +72,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'delete_folder'} = {
-        summary => '',
+        summary => 'Delete folder',
         params => $params,
         returns => 'void',
     };
@@ -151,7 +151,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Delete folder',
     class => 'DeleteFolderRequest',
     required => ['path'],
 });
@@ -160,21 +160,21 @@ __PACKAGE__->method_documentation({
     'path' => {
         datatype => 'string',
         base_name => 'path',
-        description => '',
+        description => 'Folder path e.g. \'/folder\'',
         format => '',
         read_only => '',
     },
     'storage_name' => {
         datatype => 'string',
         base_name => 'storageName',
-        description => '',
+        description => 'Storage name',
         format => '',
         read_only => '',
     },
     'recursive' => {
         datatype => 'boolean',
         base_name => 'recursive',
-        description => '',
+        description => 'Enable to delete folders, subfolders and files',
         format => '',
         read_only => '',
     },

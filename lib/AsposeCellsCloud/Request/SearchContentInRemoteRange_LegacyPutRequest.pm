@@ -59,12 +59,12 @@ sub new {
 }
 
 # Run Operation Request
-# SearchContentInRemoteRange_LegacyPutRequest.name : 
-# SearchContentInRemoteRange_LegacyPutRequest.worksheet : 
-# SearchContentInRemoteRange_LegacyPutRequest.cellArea : 
-# SearchContentInRemoteRange_LegacyPutRequest.searchText : 
-# SearchContentInRemoteRange_LegacyPutRequest.ignoringCase : 
-# SearchContentInRemoteRange_LegacyPutRequest.folder : 
+# SearchContentInRemoteRange_LegacyPutRequest.name : Specify the search workbook file name.
+# SearchContentInRemoteRange_LegacyPutRequest.worksheet : Specify the search worksheet name.
+# SearchContentInRemoteRange_LegacyPutRequest.cellArea : Specify the search cell area (e.g., "A1:C10").
+# SearchContentInRemoteRange_LegacyPutRequest.searchText : Specify the search content.
+# SearchContentInRemoteRange_LegacyPutRequest.ignoringCase : Ignore the text case of the search. Default is true.
+# SearchContentInRemoteRange_LegacyPutRequest.folder : The folder path where the workbook is stored.
 # SearchContentInRemoteRange_LegacyPutRequest.storageName : (Optional) The name of the storage if using custom cloud storage. Use default storage if omitted.
 # SearchContentInRemoteRange_LegacyPutRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.
 # SearchContentInRemoteRange_LegacyPutRequest.password : The password for opening spreadsheet file.
@@ -78,7 +78,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'search_content_in_remote_range__legacy_put'} = {
-        summary => 'Deprecated PUT route for String). This endpoint exists only for backward compatibility with clients that used the PUT verb on this read-only route. It will be removed in a future major version.',
+        summary => 'Deprecated PUT route for SearchContentInRemoteRange. This endpoint exists only for backward compatibility with clients that used the PUT verb on this read-only route. It will be removed in a future major version.',
         params => $params,
         returns => 'SearchResponse',
     };
@@ -191,7 +191,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => 'Deprecated PUT route for String). This endpoint exists only for backward compatibility with clients that used the PUT verb on this read-only route. It will be removed in a future major version.',
+    description => 'Deprecated PUT route for SearchContentInRemoteRange. This endpoint exists only for backward compatibility with clients that used the PUT verb on this read-only route. It will be removed in a future major version.',
     class => 'SearchContentInRemoteRange_LegacyPutRequest',
     required => ['name', 'worksheet', 'cell_area', 'search_text'],
 });
@@ -200,42 +200,42 @@ __PACKAGE__->method_documentation({
     'name' => {
         datatype => 'string',
         base_name => 'name',
-        description => '',
+        description => 'Specify the search workbook file name.',
         format => '',
         read_only => '',
     },
     'worksheet' => {
         datatype => 'string',
         base_name => 'worksheet',
-        description => '',
+        description => 'Specify the search worksheet name.',
         format => '',
         read_only => '',
     },
     'cell_area' => {
         datatype => 'string',
         base_name => 'cellArea',
-        description => '',
+        description => 'Specify the search cell area (e.g., "A1:C10").',
         format => '',
         read_only => '',
     },
     'search_text' => {
         datatype => 'string',
         base_name => 'searchText',
-        description => '',
+        description => 'Specify the search content.',
         format => '',
         read_only => '',
     },
     'ignoring_case' => {
         datatype => 'boolean',
         base_name => 'ignoringCase',
-        description => '',
+        description => 'Ignore the text case of the search. Default is true.',
         format => '',
         read_only => '',
     },
     'folder' => {
         datatype => 'string',
         base_name => 'folder',
-        description => '',
+        description => 'The folder path where the workbook is stored.',
         format => '',
         read_only => '',
     },

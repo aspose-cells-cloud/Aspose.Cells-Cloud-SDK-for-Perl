@@ -59,10 +59,10 @@ sub new {
 }
 
 # Run Operation Request
-# SearchBrokenLinksInRemoteRange_LegacyPutRequest.name : 
-# SearchBrokenLinksInRemoteRange_LegacyPutRequest.worksheet : 
-# SearchBrokenLinksInRemoteRange_LegacyPutRequest.cellArea : 
-# SearchBrokenLinksInRemoteRange_LegacyPutRequest.folder : 
+# SearchBrokenLinksInRemoteRange_LegacyPutRequest.name : The name of the workbook file to be search.
+# SearchBrokenLinksInRemoteRange_LegacyPutRequest.worksheet : Specify the worksheet for the lookup.
+# SearchBrokenLinksInRemoteRange_LegacyPutRequest.cellArea : Specify the cell area for the lookup
+# SearchBrokenLinksInRemoteRange_LegacyPutRequest.folder : The folder path where the workbook is stored.
 # SearchBrokenLinksInRemoteRange_LegacyPutRequest.storageName : (Optional) The name of the storage if using custom cloud storage. Use default storage if omitted.
 # SearchBrokenLinksInRemoteRange_LegacyPutRequest.region : Spreadsheet region/language setting (e.g., `en-US`, `fr-FR`). Influences number formatting, date parsing, and locale‑specific behavior.
 # SearchBrokenLinksInRemoteRange_LegacyPutRequest.password : The password for opening spreadsheet file.
@@ -76,7 +76,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'search_broken_links_in_remote_range__legacy_put'} = {
-        summary => 'Deprecated PUT route for String). This endpoint exists only for backward compatibility with clients that used the PUT verb on this read-only route. It will be removed in a future major version.',
+        summary => 'Deprecated PUT route for SearchBrokenLinksInRemoteRange. This endpoint exists only for backward compatibility with clients that used the PUT verb on this read-only route. It will be removed in a future major version.',
         params => $params,
         returns => 'BrokenLinksResponse',
     };
@@ -179,7 +179,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => 'Deprecated PUT route for String). This endpoint exists only for backward compatibility with clients that used the PUT verb on this read-only route. It will be removed in a future major version.',
+    description => 'Deprecated PUT route for SearchBrokenLinksInRemoteRange. This endpoint exists only for backward compatibility with clients that used the PUT verb on this read-only route. It will be removed in a future major version.',
     class => 'SearchBrokenLinksInRemoteRange_LegacyPutRequest',
     required => ['name', 'worksheet', 'cell_area'],
 });
@@ -188,28 +188,28 @@ __PACKAGE__->method_documentation({
     'name' => {
         datatype => 'string',
         base_name => 'name',
-        description => '',
+        description => 'The name of the workbook file to be search.',
         format => '',
         read_only => '',
     },
     'worksheet' => {
         datatype => 'string',
         base_name => 'worksheet',
-        description => '',
+        description => 'Specify the worksheet for the lookup.',
         format => '',
         read_only => '',
     },
     'cell_area' => {
         datatype => 'string',
         base_name => 'cellArea',
-        description => '',
+        description => 'Specify the cell area for the lookup',
         format => '',
         read_only => '',
     },
     'folder' => {
         datatype => 'string',
         base_name => 'folder',
-        description => '',
+        description => 'The folder path where the workbook is stored.',
         format => '',
         read_only => '',
     },

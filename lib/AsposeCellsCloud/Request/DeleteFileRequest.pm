@@ -59,9 +59,9 @@ sub new {
 }
 
 # Run Operation Request
-# DeleteFileRequest.path : 
-# DeleteFileRequest.storageName : 
-# DeleteFileRequest.versionId : 
+# DeleteFileRequest.path : File path e.g. \'/folder/file.ext\'
+# DeleteFileRequest.storageName : Storage name
+# DeleteFileRequest.versionId : File version ID to delete
 
 {
     my $params = {
@@ -72,7 +72,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'delete_file'} = {
-        summary => '',
+        summary => 'Delete file',
         params => $params,
         returns => 'void',
     };
@@ -151,7 +151,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Delete file',
     class => 'DeleteFileRequest',
     required => ['path'],
 });
@@ -160,21 +160,21 @@ __PACKAGE__->method_documentation({
     'path' => {
         datatype => 'string',
         base_name => 'path',
-        description => '',
+        description => 'File path e.g. \'/folder/file.ext\'',
         format => '',
         read_only => '',
     },
     'storage_name' => {
         datatype => 'string',
         base_name => 'storageName',
-        description => '',
+        description => 'Storage name',
         format => '',
         read_only => '',
     },
     'version_id' => {
         datatype => 'string',
         base_name => 'versionId',
-        description => '',
+        description => 'File version ID to delete',
         format => '',
         read_only => '',
     },

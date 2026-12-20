@@ -59,8 +59,8 @@ sub new {
 }
 
 # Run Operation Request
-# CreateFolderRequest.path : 
-# CreateFolderRequest.storageName : 
+# CreateFolderRequest.path : Folder path to create e.g. \'folder_1/folder_2/\'
+# CreateFolderRequest.storageName : Storage name
 
 {
     my $params = {
@@ -71,7 +71,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'create_folder'} = {
-        summary => '',
+        summary => 'Create the folder',
         params => $params,
         returns => 'void',
     };
@@ -147,7 +147,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Create the folder',
     class => 'CreateFolderRequest',
     required => ['path'],
 });
@@ -156,14 +156,14 @@ __PACKAGE__->method_documentation({
     'path' => {
         datatype => 'string',
         base_name => 'path',
-        description => '',
+        description => 'Folder path to create e.g. \'folder_1/folder_2/\'',
         format => '',
         read_only => '',
     },
     'storage_name' => {
         datatype => 'string',
         base_name => 'storageName',
-        description => '',
+        description => 'Storage name',
         format => '',
         read_only => '',
     },

@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Google Drive file or folder information',
                                   class => 'GoogleDriveStorageFile',
                                   required => [],
 }                                 );

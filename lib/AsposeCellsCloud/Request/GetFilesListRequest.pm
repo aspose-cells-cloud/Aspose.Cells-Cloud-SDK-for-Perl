@@ -59,8 +59,8 @@ sub new {
 }
 
 # Run Operation Request
-# GetFilesListRequest.path : 
-# GetFilesListRequest.storageName : 
+# GetFilesListRequest.path : Folder path e.g. \'/folder\'
+# GetFilesListRequest.storageName : Storage name
 
 {
     my $params = {
@@ -71,7 +71,7 @@ sub new {
         },
     };
     __PACKAGE__->method_documentation->{'get_files_list'} = {
-        summary => '',
+        summary => 'Get all files and folders within a folder',
         params => $params,
         returns => 'FilesList',
     };
@@ -143,7 +143,7 @@ sub run_http_request {
 }
 
 __PACKAGE__->class_documentation({
-    description => '',
+    description => 'Get all files and folders within a folder',
     class => 'GetFilesListRequest',
     required => [],
 });
@@ -152,14 +152,14 @@ __PACKAGE__->method_documentation({
     'path' => {
         datatype => 'string',
         base_name => 'path',
-        description => '',
+        description => 'Folder path e.g. \'/folder\'',
         format => '',
         read_only => '',
     },
     'storage_name' => {
         datatype => 'string',
         base_name => 'storageName',
-        description => '',
+        description => 'Storage name',
         format => '',
         read_only => '',
     },

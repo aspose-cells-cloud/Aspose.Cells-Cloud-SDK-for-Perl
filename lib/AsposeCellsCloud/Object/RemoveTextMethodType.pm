@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Specifies the method used to remove text from cell values.',
                                   class => 'RemoveTextMethodType',
                                   required => [],
 }                                 );

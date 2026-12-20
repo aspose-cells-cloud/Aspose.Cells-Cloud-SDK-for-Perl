@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Represents the response containing the CellsCloud public key used for encryption operations.',
                                   class => 'CellsCloudPublicKeyResponse',
                                   required => [],
 }                                 );

@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Represents the result of an aggregate operation grouped by cell background or font color.',
                                   class => 'AggregateResultByColor',
                                   required => [],
 }                                 );

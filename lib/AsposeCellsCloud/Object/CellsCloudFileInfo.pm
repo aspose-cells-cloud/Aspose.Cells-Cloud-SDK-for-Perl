@@ -125,7 +125,7 @@ sub _deserialize {
     }
 }
 
-__PACKAGE__->class_documentation({description => '',
+__PACKAGE__->class_documentation({description => 'Cells Cloud File information description.',
                                   class => 'CellsCloudFileInfo',
                                   required => [],
 }                                 );
