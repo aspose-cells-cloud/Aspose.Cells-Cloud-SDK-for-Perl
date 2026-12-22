@@ -111,7 +111,7 @@ sub new {
 
 	# class/static variables
 	$p{http_timeout} //= 180;
-	$p{http_user_agent} //= 'Apose.Cells.Cloud.SDK/26.11.0/perl';
+	$p{http_user_agent} //= 'Apose.Cells.Cloud.SDK/26.12.2/perl';
 
 	# authentication setting
 	$p{api_key} //= {};
