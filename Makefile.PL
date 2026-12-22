@@ -4,9 +4,9 @@ WriteMakefile
 (
   'NAME' => 'AsposeCellsCloud',
   'LICENSE' => 'MIT',
-  'VERSION' => '26.11.0 ',
-  'ABSTRACT' =>'Aspose.Cells Cloud SDK',
-  'AUTHOR' =>'Aspose.Cells',
+  'VERSION' => '26.12.2',
+  'ABSTRACT' => 'Aspose.Cells Cloud SDK',
+  'AUTHOR' => 'Aspose.Cells',
   'PREREQ_PM' => {
                    'Carp' => 0,
                    'Data::Dumper' => 0,

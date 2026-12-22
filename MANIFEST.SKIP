@@ -1,0 +1,16 @@
+# Exclude generated, repository-only and build-output paths from MANIFEST.
+^packages/
+^\.git/
+^\.github/
+^\_build/
+^bin/
+^blib/
+^t/
+^\.gitignore$
+^\.swagger-codegen-ignore$
+^Build\.bat$
+^git_push\.sh$
+^Makefile$
+^Build$
+^MANIFEST\.bak$
+^pm_to_blib$
