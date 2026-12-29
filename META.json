@@ -56,19 +56,19 @@
    "provides" : {
       "AsposeCellsCloud::ApiClient" : {
          "file" : "lib/AsposeCellsCloud/ApiClient.pm",
-         "version" : "26.10.6"
+         "version" : "26.12.2"
       },
       "AsposeCellsCloud::ApiFactory" : {
          "file" : "lib/AsposeCellsCloud/ApiFactory.pm",
-         "version" : "26.10.6"
+         "version" : "26.12.2"
       },
       "AsposeCellsCloud::CellsApi" : {
          "file" : "lib/AsposeCellsCloud/CellsApi.pm",
-         "version" : "26.10.6"
+         "version" : "26.12.2"
       },    
       "AsposeCellsCloud::Configuration" : {
          "file" : "lib/AsposeCellsCloud/Configuration.pm",
-         "version" : "26.10.6"
+         "version" : "26.12.2"
       },
       "AsposeCellsCloud::Object::DiscUsage" : {
          "file" : "lib/AsposeCellsCloud/Object/DiscUsage.pm"
@@ -2850,13 +2850,13 @@
       },
       "AsposeCellsCloud::Role" : {
          "file" : "lib/AsposeCellsCloud/Role.pm",
-         "version" : "26.10.6"
+         "version" : "26.12.2"
       },
       "AsposeCellsCloud::Role::AutoDoc" : {
          "file" : "lib/AsposeCellsCloud/Role/AutoDoc.pm"
       }
    },
    "release_status" : "stable",
-   "version" : "26.10.6",
+   "version" : "26.12.2",
    "x_serialization_backend" : "JSON::PP version 2.27400"
 }

@@ -2,7 +2,7 @@ require 5.006000;
 use ExtUtils::MakeMaker;
 WriteMakefile
 (
-  'NAME' => 'AsposeCellsCloud',
+  'NAME' => 'AsposeCellsCloud::CellsApi',
   'LICENSE' => 'MIT',
   'VERSION' => '26.12.2',
   'ABSTRACT' => 'Aspose.Cells Cloud SDK',

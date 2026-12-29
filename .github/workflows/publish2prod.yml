@@ -25,6 +25,58 @@ jobs:
       - name: Install build and test dependencies
         run: cpanm -n --installdeps .
 
+      - name: Synchronize package version and metadata
+        run: |
+          set -euo pipefail
+          VERSION=$(perl -ne "print \$1 if /'VERSION'\s*=>\s*'([^']+)'/" Makefile.PL)
+          [ -n "$VERSION" ] || { echo "VERSION not found in Makefile.PL"; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          python3 - "$VERSION" <<'PY'
+          import json
+          import pathlib
+          import re
+          import sys
+
+          version = sys.argv[1]
+
+          build_pl = pathlib.Path("Build.PL")
+          if build_pl.exists():
+              text = build_pl.read_text(encoding="utf-8")
+              build_pl.write_text(
+                  re.sub(r"(dist_version\s*=>\s*)'[^']*'", rf"\g<1>'{version}'", text),
+                  encoding="utf-8",
+              )
+
+          meta_json = pathlib.Path("META.json")
+          if meta_json.exists():
+              text = meta_json.read_text(encoding="utf-8")
+              text = re.sub(r"^\ufeff?---\r?\n", "", text)
+              text = re.sub(
+                  r'("version"\s*:\s*)"\d+\.\d+(?:\.\d+)?"',
+                  rf'\g<1>"{version}"',
+                  text,
+              )
+              json.loads(text)
+              meta_json.write_text(text, encoding="utf-8")
+
+          meta_yml = pathlib.Path("META.yml")
+          if meta_yml.exists():
+              text = meta_yml.read_text(encoding="utf-8")
+              text = re.sub(
+                  r"(?m)^(version:\s*)['\"]?[\d.]+['\"]?\s*$",
+                  rf"\g<1>{version}",
+                  text,
+              )
+              text = re.sub(
+                  r"(?m)^(    version:\s*)['\"]?[\d.]+['\"]?\s*$",
+                  rf"\g<1>{version}",
+                  text,
+              )
+              meta_yml.write_text(text, encoding="utf-8")
+
+          print(f"Package version synchronized to {version}")
+          PY
+
       - name: Run tests
         run: |
           perl Makefile.PL
@@ -32,7 +84,12 @@ jobs:
           make test
 
       - name: Build distribution tarball
-        run: make dist
+        run: |
+          set -euo pipefail
+          make dist
+          DIST="AsposeCellsCloud-CellsApi-${VERSION}.tar.gz"
+          [ -f "$DIST" ] || { echo "expected $DIST not produced"; ls -1 *.tar.gz 2>/dev/null || true; exit 1; }
+          echo "DIST=$DIST" >> "$GITHUB_ENV"
 
       - name: Install CPAN::Uploader (provides cpan-upload)
         run: cpanm -n CPAN::Uploader
@@ -44,8 +101,8 @@ jobs:
 
       - name: Upload to PAUSE / CPAN
         run: |
-          DIST=$(ls *.tar.gz | head -n1)
-          [ -n "$DIST" ] || { echo "no tarball produced by make dist"; exit 1; }
+          set -euo pipefail
+          [ -n "$DIST" ] && [ -f "$DIST" ] || { echo "distribution tarball not found: $DIST"; exit 1; }
           echo "uploading $DIST"
           cpan-upload \
             --user "$PAUSE_USERID" \
